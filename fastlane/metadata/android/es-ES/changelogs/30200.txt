@@ -1,0 +1,4 @@
+Encly 3.2.0
+• La pantalla de bloqueo se abre con el último dígito del PIN, sin el botón Desbloquear. Activado por defecto; se desactiva en Ajustes → Seguridad. Empieza tras el próximo desbloqueo con el PIN.
+• Da al PIN de borrado y al PIN de coacción la misma longitud que tu PIN: uno más largo se corta y cuenta como incorrecto.
+• Actualizados Kotlin, Compose y la biblioteca biométrica.

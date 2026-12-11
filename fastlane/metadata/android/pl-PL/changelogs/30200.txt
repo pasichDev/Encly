@@ -1,0 +1,4 @@
+Encly 3.2.0
+• Ekran blokady otwiera się po ostatniej cyfrze PIN-u, bez przycisku Odblokuj. Domyślnie włączone; wyłączysz to w Ustawienia → Bezpieczeństwo. Działa od następnego odblokowania PIN-em.
+• Nadaj PIN-owi kasowania i PIN-owi przymusu tę samą długość co Twój PIN: dłuższy zostanie ucięty i liczy się jako błędny.
+• Zaktualizowano Kotlin, Compose i bibliotekę biometrii.

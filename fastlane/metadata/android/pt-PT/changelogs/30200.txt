@@ -1,0 +1,4 @@
+Encly 3.2.0
+• O ecrã de bloqueio abre no último dígito do PIN, sem o botão Desbloquear. Ativado por predefinição; desative em Definições → Segurança. Começa após o próximo desbloqueio com o PIN.
+• Dê ao PIN de apagamento e ao PIN de coação o mesmo comprimento do seu PIN: um mais longo é cortado e conta como errado.
+• Atualizados o Kotlin, o Compose e a biblioteca biométrica.
