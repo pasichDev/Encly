@@ -81,6 +81,17 @@ internal class LockFormState(maxPassphraseUnits: Int = PassphraseInput.MAX_TYPED
         pinDigits.add(digit)
     }
 
+    /**
+     * Types [digit] and says whether it made the PIN [autoUnlockLength] digits long, so the lock screen sends it
+     * without the Unlock button (auto-unlock; 0 when it is off). True only for the digit that reaches the length,
+     * never for a digit that was refused (a full PIN, a lockout).
+     */
+    fun typeDigit(digit: Int, autoUnlockLength: Int): Boolean {
+        val before = pinLength
+        typeDigit(digit)
+        return autoUnlockLength > 0 && pinLength != before && pinLength == autoUnlockLength
+    }
+
     fun deleteDigit() = pinDigits.deleteLast()
 
     /** Enough digits are typed to be a PIN; the Unlock button is on from here, nothing is sent by itself. */

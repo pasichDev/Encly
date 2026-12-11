@@ -79,6 +79,8 @@
     <string name="security_privacy_section">الخصوصية</string>
     <string name="security_keyboard_strict_title">خصوصية صارمة للوحة المفاتيح</string>
     <string name="security_keyboard_strict_desc">يطلب من لوحة المفاتيح ألا تقدم اقتراحات ولا تنبؤًا سحابيًا ولا قراءة لما حول المؤشر. يوقف التصحيح التلقائي، وقد تخفي بعض لوحات المفاتيح الرموز التعبيرية أو الإدخال الصوتي.</string>
+    <string name="security_auto_unlock_title">فتح القفل عند إدخال رمز PIN</string>
+    <string name="security_auto_unlock_desc">يفتح Encly عند آخر رقم من رمز PIN، دون زر فتح القفل. يعمل بدءًا من فتح القفل التالي برمز PIN. اجعل رمز المسح ورمز الإكراه بنفس طول رمز PIN الخاص بك.</string>
     <string name="security_screenshots_title">السماح بلقطات الشاشة حتى يُقفل التطبيق</string>
     <string name="security_screenshots_desc">تبقى لقطات الشاشة وتسجيلها محظورة ما لم تسمح بها هنا. يتوقف هذا من تلقاء نفسه عندما يُقفل Encly.</string>
     <string name="security_screenshots_warning_title">السماح بلقطات الشاشة؟</string>

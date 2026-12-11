@@ -62,6 +62,7 @@ import com.pasich.encly.presentation.viewmodel.BackupMessage
 import com.pasich.encly.presentation.viewmodel.BackupViewModel
 import com.pasich.encly.presentation.viewmodel.SecuritySettingsViewModel
 import com.pasich.encly.presentation.viewmodel.changeAutoLock
+import com.pasich.encly.presentation.viewmodel.changeAutoUnlock
 import com.pasich.encly.presentation.viewmodel.changeBiometric
 import com.pasich.encly.presentation.viewmodel.changeNotePreviews
 import com.pasich.encly.presentation.viewmodel.changeStrictKeyboard
@@ -164,9 +165,14 @@ private class SecurityActions(
     val onNotePreviews: (Boolean, () -> Unit) -> Unit,
 )
 
-/** The page's own preferences: strict keyboard privacy, the auto-lock delay and the screenshots allowance. */
+/**
+ * The page's own preferences: strict keyboard privacy, auto-unlock, the auto-lock delay and the screenshots allowance.
+ */
 private class SecurityOptions(
     val strictKeyboard: Boolean,
+    /** "Unlock when the PIN is typed" and its switch; only a PIN has the row. */
+    val autoUnlock: Boolean,
+    val onAutoUnlock: (Boolean) -> Unit,
     val autoLock: AutoLockDelay,
     val screenshots: ScreenshotsSetting?,
     /** What the vault's secret is: its rows and descriptions say "PIN" or "passphrase". */
@@ -179,12 +185,17 @@ private fun rememberSecurityOptions(
     vaultViewModel: BackupViewModel,
 ): SecurityOptions {
     val strictKeyboard by securityViewModel.strictKeyboard.collectAsStateWithLifecycle()
+    val autoUnlock by securityViewModel.autoUnlock.collectAsStateWithLifecycle()
     val autoLockDelay by securityViewModel.autoLockDelay.collectAsStateWithLifecycle()
     val screenshotsAllowed by securityViewModel.screenshotsAllowed.collectAsStateWithLifecycle()
     // Only where the host can lift capture protection at all (Android); elsewhere the row is not shown.
     val screenshotsOffered = LocalScreenshotAllowance.current != null
     return SecurityOptions(
         strictKeyboard = strictKeyboard,
+        autoUnlock = autoUnlock,
+        onAutoUnlock = { enable ->
+            vaultViewModel.changeAutoUnlock(enable) { securityViewModel.setAutoUnlock(enable) }
+        },
         autoLock = autoLockDelay,
         screenshots = ScreenshotsSetting(
             allowed = screenshotsAllowed,
@@ -210,6 +221,20 @@ private fun SecurityContent(
     ) {
         SecurityRows(securityState, options, vaultBusy, actions)
     }
+}
+
+/** What only a vault with a PIN slot has: auto-unlock (for a PIN, not a passphrase), then the wipe and duress rows. */
+@Composable
+private fun PinSlotRows(
+    securityState: SecuritySettingsViewModel.SecuritySettingsUiState,
+    options: SecurityOptions,
+    actions: SecurityActions,
+) {
+    if (options.secretKind == SecretKind.PIN) {
+        EnclyGroupDivider()
+        AutoUnlockRow(checked = options.autoUnlock, onCheckedChange = options.onAutoUnlock)
+    }
+    SecondSecretRows(securityState, options.secretKind, actions)
 }
 
 /** The wipe and the duress secret rows, each under a divider. */
@@ -268,7 +293,7 @@ private fun SecurityRows(
             EnclyGroupDivider()
             BiometricSetting(securityState, actions.onBiometric)
         }
-        if (securityState.hasPinSlot) SecondSecretRows(securityState, options.secretKind, actions)
+        if (securityState.hasPinSlot) PinSlotRows(securityState, options, actions)
         EnclyGroupDivider()
         AutoLockRow(current = options.autoLock, onSelect = actions.onAutoLock)
         EnclyGroupDivider()

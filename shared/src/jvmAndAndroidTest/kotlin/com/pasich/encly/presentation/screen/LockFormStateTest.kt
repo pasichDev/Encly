@@ -57,6 +57,37 @@ class LockFormStateTest {
     }
 
     @Test
+    fun autoUnlockFiresOnlyOnTheDigitThatReachesTheRememberedLength() {
+        val fired = "12345678".map { form.typeDigit(it.digitToInt(), autoUnlockLength = 8) }
+
+        assertEquals(List(7) { false } + true, fired)
+    }
+
+    @Test
+    fun autoUnlockOffNeverFires() {
+        val fired = "123456789012".map { form.typeDigit(it.digitToInt(), autoUnlockLength = 0) }
+
+        assertTrue(fired.none { it })
+        assertEquals(12, form.pinLength)
+    }
+
+    @Test
+    fun aDigitRefusedDuringALockoutNeverFiresAutoUnlock() {
+        typePin("12345")
+        form.onPinResult(PinUnlockResult.WRONG_PIN, lockoutRemainingMillis = 30_000L)
+
+        assertFalse(form.typeDigit(6, autoUnlockLength = 6))
+        assertEquals(5, form.pinLength)
+    }
+
+    @Test
+    fun aDigitRefusedByAFullPinNeverFiresAutoUnlock() {
+        typePin("123456789012")
+
+        assertFalse(form.typeDigit(3, autoUnlockLength = 12))
+    }
+
+    @Test
     fun aWrongPhraseKeepsTheWordsAndShowsTheError() {
         form.phrase.onValueChange(0, "orbit cactus velvet")
 

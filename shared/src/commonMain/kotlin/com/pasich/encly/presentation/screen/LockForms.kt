@@ -51,6 +51,8 @@ internal data class LockCapabilities(
     val biometricInvalidated: Boolean = false,
     /** What the vault's secret is: the PIN pad is shown for a PIN, a passphrase field for a passphrase. */
     val secretKind: SecretKind = SecretKind.PIN,
+    /** The PIN is sent as soon as it has this many digits (auto-unlock); 0 waits for the Unlock button. */
+    val autoUnlockLength: Int = 0,
 )
 
 /** The checks of a secret the lock screen can send; each wipes what it is given. */
@@ -148,11 +150,12 @@ private fun PinLockContent(form: LockFormState, capabilities: LockCapabilities, 
             shakeKey = form.shakeKey,
             enabled = !form.lockedOut && !busy,
             actions = PinEntryActions(
-                onDigit = form::typeDigit,
+                onDigit = { digit -> if (form.typeDigit(digit, capabilities.autoUnlockLength) && !busy) submit() },
                 onBackspace = form::deleteDigit,
                 onBiometric = actions.onPromptBiometric.takeIf { capabilities.biometricEnabled },
             ),
-            // No auto-submit: a PIN is 6 to 12 digits, so the user says when it is complete.
+            // A PIN is 6 to 12 digits: with auto-unlock on and its length known it is sent at its last digit,
+            // otherwise the user says when it is complete. The button stays for a shorter wipe or duress PIN.
             submit = PinSubmit(
                 text = stringResource(Res.string.lock_unlock),
                 enabled = form.canSubmitPin && !busy,

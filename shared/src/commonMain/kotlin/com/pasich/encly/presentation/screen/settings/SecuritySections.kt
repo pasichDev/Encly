@@ -24,6 +24,8 @@ import com.pasich.encly.core.resources.cancel
 import com.pasich.encly.core.resources.duress_pin_row_desc
 import com.pasich.encly.core.resources.duress_pin_row_turned_off
 import com.pasich.encly.core.resources.duress_pin_title
+import com.pasich.encly.core.resources.security_auto_unlock_desc
+import com.pasich.encly.core.resources.security_auto_unlock_title
 import com.pasich.encly.core.resources.security_danger_section
 import com.pasich.encly.core.resources.security_erase_confirm
 import com.pasich.encly.core.resources.security_erase_confirm_body
@@ -259,6 +261,19 @@ internal fun ReplacePhraseRow(busy: Boolean, onStart: (BackupAction) -> Unit) {
         supporting = stringResource(Res.string.security_recovery_replace_desc),
         icon = EnclyIcons.Restore,
         onClick = { if (!busy) onStart(BackupAction.REPLACE_PHRASE) },
+        modifier = Modifier.padding(horizontal = EnclyTheme.spacing.s),
+    )
+}
+
+/** "Unlock when the PIN is typed" (on by default): the lock screen opens at the PIN's last digit. */
+@Composable
+internal fun AutoUnlockRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    EnclySwitchRow(
+        title = stringResource(Res.string.security_auto_unlock_title),
+        supporting = stringResource(Res.string.security_auto_unlock_desc),
+        icon = EnclyIcons.LockOpen,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
         modifier = Modifier.padding(horizontal = EnclyTheme.spacing.s),
     )
 }

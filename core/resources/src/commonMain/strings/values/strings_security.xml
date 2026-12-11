@@ -59,6 +59,8 @@
     <string name="security_privacy_section">Privacy</string>
     <string name="security_keyboard_strict_title">Strict keyboard privacy</string>
     <string name="security_keyboard_strict_desc">Asks the keyboard for no suggestions, no cloud prediction and no reading around the cursor. Turns off autocorrect, and some keyboards hide emoji or voice input.</string>
+    <string name="security_auto_unlock_title">Unlock when the PIN is typed</string>
+    <string name="security_auto_unlock_desc">Opens Encly at the last digit of your PIN, without the Unlock button. Starts after your next unlock with the PIN. Give the wipe PIN and the duress PIN the same length as your PIN.</string>
     <string name="security_screenshots_title">Allow screenshots until the app locks</string>
     <string name="security_screenshots_desc">Screenshots and screen recording stay blocked unless you allow them here. This switches itself off when Encly locks.</string>
     <string name="security_screenshots_warning_title">Allow screenshots?</string>
