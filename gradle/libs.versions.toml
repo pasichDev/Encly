@@ -4,15 +4,15 @@
 
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
+kotlin = "2.5.0"
+ksp = "2.3.15"
 metro = "1.6.0"
 detekt = "1.23.8"
 kover = "0.9.11"
 # 2.3.0 fails the docs build on Linux CI: it warns about `@Composable` in the iOS sources there.
 dokka = "2.2.0"
 # Compose Multiplatform, used by the :editor module; the app keeps the androidx BOM below.
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 spotless = "8.12.0"
 # ktlint and the Compose detekt rules are tool artifacts, not app dependencies (see build.gradle.kts).
 ktlint = "1.8.0"
@@ -20,7 +20,7 @@ ktlint = "1.8.0"
 composeRulesDetekt = "0.4.28"
 
 # The BOM pins every androidx.compose module to one tested set (ui, foundation, material3, tests).
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
 appcompat = "1.8.0"
@@ -31,7 +31,7 @@ coreSplashscreen = "1.2.0"
 coreKtx = "1.19.1"
 room = "2.8.5"
 coroutines = "1.11.0"
-biometric = "1.1.0"
+biometric = "1.4.0"
 reorderable = "3.1.0"
 datastore = "1.3.0"
 serializationJson = "1.13.0"
@@ -50,7 +50,7 @@ jna = "5.19.1"
 dbusJava = "5.2.2"
 slf4j = "2.0.20"
 # Argon2id for the desktop password (MIT licence): only in the desktopMain source set of :core:keystore.
-bouncycastle = "1.86"
+bouncycastle = "1.87"
 # The desktop PDF writer and printer (Apache-2.0): builds the document in memory, with no network code.
 pdfbox = "3.0.8"
 # Arabic letter shaping and the bidirectional algorithm for the PDF (Unicode License): PDFBox has neither.
@@ -60,7 +60,7 @@ junit = "4.13.2"
 androidxTestCore = "1.7.0"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
-mockito = "5.24.0"
+mockito = "5.25.0"
 robolectric = "4.18.1"
 
 [libraries]

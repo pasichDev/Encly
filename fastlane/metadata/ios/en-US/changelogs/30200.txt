@@ -1,0 +1,4 @@
+Encly 3.2.0
+• Your vault opens as soon as the last digit of your PIN is typed. Turn it off in Settings → Security if you prefer the Unlock button. It starts after your next unlock with the PIN.
+• Keep your wipe PIN and duress PIN the same length as your PIN.
+• Library updates (SQLCipher 4.21.0, Kotlin 2.5, Compose 1.13).

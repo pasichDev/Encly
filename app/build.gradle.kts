@@ -54,7 +54,12 @@ detekt {
 }
 
 android {
-    compileSdk = 37
+    // Compose 1.13 needs Android 37.1 to compile against. This changes no runtime behaviour (targetSdk does).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     namespace = "com.pasich.encly"
 
     defaultConfig {

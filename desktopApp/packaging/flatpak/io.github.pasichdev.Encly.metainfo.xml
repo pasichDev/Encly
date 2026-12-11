@@ -41,6 +41,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="3.2.0" date="2026-12-11">
+      <description>
+        <p>Updated Kotlin to 2.5, Compose Multiplatform to 1.13 and Bouncy Castle to 1.87. The passphrase lock screen is unchanged.</p>
+      </description>
+    </release>
     <release version="3.1.0" date="2026-11-26">
       <description>
         <p>The first release for Linux. The vault opens with a passphrase of 12 to 128 characters, stretched with Argon2id and mixed with a secret in your system keyring.</p>

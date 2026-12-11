@@ -148,6 +148,8 @@ public object BackupSettings {
         "onboarding_shown_v3" to "vault-commit flag: setup is finished on this install only",
         "setup.restore_pending" to
             "first-run setup marker: a staged restore is being imported into this install's vault",
+        "auth.auto_unlock_off" to
+            "auto-unlock switch: lives in the vault state file with the PIN, so a restore cannot turn it back on",
         "whats_new_last_seen_version" to "what's-new marker of this install",
         "trash_last_purge_at" to "when the trash was last emptied of old notes on this install",
         "trash_last_purge_at_d" to "the decoy vault's own trash purge time on this install",

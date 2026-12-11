@@ -1,0 +1,4 @@
+Encly 3.2.0
+• The lock screen opens at the last digit of your PIN, without the Unlock button. On by default; turn it off in Settings → Security. It starts after your next unlock with the PIN.
+• Give your wipe PIN and duress PIN the same length as your PIN: a longer one is cut off and counts as a wrong PIN.
+• Updated SQLCipher to 4.21.0 and OpenSSL to 3.5.10 (security fixes), Kotlin, Compose and the biometric library.

@@ -1,0 +1,4 @@
+Encly 3.2.0
+• L'écran de verrouillage s'ouvre au dernier chiffre du code PIN, sans le bouton Déverrouiller. Activé par défaut ; à désactiver dans Paramètres → Sécurité. Actif après le prochain déverrouillage par PIN.
+• Donnez au PIN d'effacement et au PIN de contrainte la même longueur que votre PIN : un PIN plus long est coupé et compte comme faux.
+• Mise à jour de SQLCipher 4.21.0 et OpenSSL 3.5.10 (correctifs de sécurité), de Kotlin, Compose et de la bibliothèque biométrique.
