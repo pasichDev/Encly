@@ -1,0 +1,100 @@
+name: Debug libraries
+
+on:
+  push:
+    branches: [ 'ci-debug/kover-editor' ]
+
+permissions:
+  contents: read
+
+jobs:
+  modules:
+    name: libraries (tests, coverage, detekt, API)
+    # Dependabot bumps (build(deps) / ci(deps)) don't run CI on their own PR: they are merged in
+    # batches and checked on the branch that takes them, or on main after the merge.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      # The desktop app's tests open real AWT windows (capture exclusion, window hooks), so they run under a
+      # virtual X display.
+      - name: Virtual display for the desktop tests
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Library checks
+        run: >-
+          xvfb-run --auto-servernum ./gradlew --continue
+          :editor:koverXmlReportEditorLogic
+          :editor:desktopTest
+          :editor:testAndroidHostTest
+          :editor:koverVerify
+          :editor:koverVerifyEditorLogic
+          :editor:detekt
+          :editor:checkKotlinAbi
+          :editor:dokkaGeneratePublicationHtml
+          :core:common:desktopTest
+          :core:common:testAndroidHostTest
+          :core:common:koverVerify
+          :core:common:detekt
+          :core:common:checkKotlinAbi
+          :core:crypto:desktopTest
+          :core:crypto:testAndroidHostTest
+          :core:crypto:koverVerify
+          :core:crypto:detekt
+          :core:crypto:checkKotlinAbi
+          :core:security:desktopTest
+          :core:security:testAndroidHostTest
+          :core:security:koverVerify
+          :core:security:detekt
+          :core:security:checkKotlinAbi
+          :core:keystore:desktopTest
+          :core:keystore:detekt
+          :core:keystore:koverVerify
+          :core:keystore:checkKotlinAbi
+          :core:database:desktopTest
+          :core:database:testAndroidHostTest
+          :core:database:koverVerify
+          :core:database:detekt
+          :core:database:checkKotlinAbi
+          :core:resources:desktopTest
+          :core:resources:testAndroidHostTest
+          :shared:desktopTest
+          :shared:testAndroidHostTest
+          :shared:koverVerify
+          :shared:detekt
+          :desktopApp:desktopTest
+          :desktopApp:koverVerify
+          :desktopApp:detekt
+
+      - name: Missed branches of the editor logic
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, glob
+          for f in glob.glob("editor/build/reports/kover/*.xml"):
+              print("==", f)
+              root = ET.parse(f).getroot()
+              for pkg in root.iter("package"):
+                  for sf in pkg.iter("sourcefile"):
+                      for ln in sf.iter("line"):
+                          if int(ln.get("mb", "0")) > 0:
+                              print(pkg.get("name") + "/" + sf.get("name"), "line", ln.get("nr"), "mb", ln.get("mb"), "cb", ln.get("cb"))
+          PY
