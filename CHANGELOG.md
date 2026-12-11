@@ -28,6 +28,7 @@ versionCode 30200.
 ### Security
 
 - With auto-unlock on, give the wipe PIN and the duress PIN the same length as your PIN. A longer one is cut off at your PIN's length and counts as a wrong PIN; a shorter one still needs the Unlock button, which someone watching could notice. A wrong or a duress PIN never changes the stored length. See [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
+- The encrypted database is built on SQLCipher 4.21.0 and OpenSSL 3.5.10 (an OpenSSL security release) through Sealite 1.0.2. Existing vaults open as before.
 
 ### Changed
 
