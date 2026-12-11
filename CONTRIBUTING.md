@@ -24,7 +24,7 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Setting up
 
 1. Install **JDK 21** (Android Studio's bundled JBR works) and the Android SDK with
-   `platforms;android-36` and `build-tools;36.0.0`.
+   `platforms;android-37.1` and `build-tools;36.0.0`.
 2. Point Gradle at the SDK: `export ANDROID_HOME=...` or `sdk.dir=...` in an untracked
    `local.properties` (see [README → Build](README.md#build)).
 3. Open the project in Android Studio or use `./gradlew`. Pick the `fdroidDebug` variant for
