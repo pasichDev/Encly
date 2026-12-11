@@ -1172,12 +1172,6 @@ public final class com/pasich/encly/editor/ui/blocks/TextSyncKt {
 	public static final fun rememberSyncedTextFieldState (Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Landroidx/compose/foundation/text/input/TextFieldState;
 }
 
-public final class com/pasich/encly/editor/ui/components/ComposableSingletons$EditorSheetKt {
-	public static final field INSTANCE Lcom/pasich/encly/editor/ui/components/ComposableSingletons$EditorSheetKt;
-	public fun <init> ()V
-	public final fun getLambda$1043769206$Encly_editor ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class com/pasich/encly/editor/ui/components/ProtectDialogWindow_desktopKt {
 	public static final fun ProtectDialogWindow (Landroidx/compose/runtime/Composer;I)V
 }
