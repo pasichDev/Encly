@@ -79,6 +79,11 @@ class SlashCommandsTest {
     }
 
     @Test
+    fun aCommittedMenuWithNothingToPickIsNotShown() {
+        assertFalse(SlashMenu("b", "zzz", emptyList(), highlighted = 0, committed = true).isShown)
+    }
+
+    @Test
     fun theQueryFollowsTheTextAndASpaceOrANonMatchingQueryClosesIt() {
         val picker = SlashPicker().apply { setLabels(labels) }
         picker.open("b")
