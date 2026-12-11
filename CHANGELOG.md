@@ -17,6 +17,10 @@ IzzyOnDroid) and used as the GitHub Release notes.
 - On a computer the vault opens with a passphrase instead of a PIN: 12 to 128 characters, stretched with Argon2id and mixed with the device key; the recovery phrase and backups are the same as on the phone. Limits in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#desktop) ([#106](https://github.com/pasichDev/Encly/issues/106)).
 - Encly for iPhone: each PIN attempt needs the Secure Enclave, Face ID and Touch ID unlock, the vault locks when the app leaves the screen, and the app is hidden in the app switcher ([#107](https://github.com/pasichDev/Encly/issues/107)).
 
+### Security
+
+- The encrypted database is built on SQLCipher 4.21.0 and, on Android, Windows and Linux, OpenSSL 3.5.10 (a security release) through Sealite 1.0.2.
+
 ## [3.1.0] - 2026-11-27
 
 versionCode 30100.
