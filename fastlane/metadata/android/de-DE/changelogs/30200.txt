@@ -1,4 +1,4 @@
 Encly 3.2.0
 • Der Sperrbildschirm öffnet sich bei der letzten Ziffer Ihrer PIN, ohne die Schaltfläche Entsperren. Standardmäßig an; ausschalten unter Einstellungen → Sicherheit. Gilt ab dem nächsten Entsperren mit der PIN.
 • Geben Sie Lösch-PIN und Zwangs-PIN dieselbe Länge wie Ihrer PIN: eine längere wird abgeschnitten und zählt als falsch.
-• Kotlin, Compose und die Biometrie-Bibliothek aktualisiert.
+• SQLCipher 4.21.0 und OpenSSL 3.5.10 (Sicherheitskorrekturen), Kotlin, Compose und die Biometrie-Bibliothek aktualisiert.

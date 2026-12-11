@@ -1,4 +1,4 @@
 Encly 3.2.0
 • La schermata di blocco si apre all'ultima cifra del PIN, senza il pulsante Sblocca. Attivo di default; si disattiva in Impostazioni → Sicurezza. Parte dal prossimo sblocco con il PIN.
 • Dai al PIN di cancellazione e al PIN di coercizione la stessa lunghezza del tuo PIN: uno più lungo viene tagliato e conta come errato.
-• Aggiornati Kotlin, Compose e la libreria biometrica.
+• Aggiornati SQLCipher 4.21.0 e OpenSSL 3.5.10 (correzioni di sicurezza), Kotlin, Compose e la libreria biometrica.

@@ -1,4 +1,4 @@
 Encly 3.2.0
 • Het vergrendelscherm opent bij het laatste cijfer van je pincode, zonder de knop Ontgrendelen. Standaard aan; uit te zetten in Instellingen → Beveiliging. Werkt na je volgende ontgrendeling met de pincode.
 • Geef de wis-pincode en de dwang-pincode dezelfde lengte als je pincode: een langere wordt afgekapt en telt als fout.
-• Kotlin, Compose en de biometriebibliotheek bijgewerkt.
+• SQLCipher 4.21.0 en OpenSSL 3.5.10 (beveiligingsoplossingen), Kotlin, Compose en de biometriebibliotheek bijgewerkt.
