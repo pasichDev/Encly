@@ -29,7 +29,7 @@ Type=Application
 Exec=AppRun
 Icon=encly
 Terminal=false
-Categories=Office;Utility;
+Categories=Office;
 EOF
 desktop-file-validate "$app/encly.desktop"
 printf '#!/bin/sh\nexec "$(dirname "$0")/encly/bin/%s" "$@"\n' "$launcher" > "$app/AppRun"
