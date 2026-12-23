@@ -4,8 +4,8 @@
 
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
+kotlin = "2.5.0"
+ksp = "2.3.16"
 metro = "1.6.0"
 detekt = "1.23.8"
 kover = "0.9.11"
@@ -35,7 +35,7 @@ biometric = "1.1.0"
 reorderable = "3.1.0"
 datastore = "1.3.0"
 serializationJson = "1.13.0"
-datetime = "0.8.0"
+datetime = "0.9.0"
 kotlinxIo = "0.9.3"
 # SynchronizedObject and synchronized {} for common code (the locks of :core:security); the Gradle plugin is not used.
 atomicfu = "0.33.0"
