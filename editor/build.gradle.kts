@@ -115,6 +115,9 @@ dokka {
     moduleName.set("Encly editor")
     dokkaSourceSets.configureEach {
         includes.from("Module.md")
+        // A Linux host has no iOS dependencies, so Dokka cannot resolve Compose there and warns. The public iOS
+        // declarations are only actuals of common ones, which are documented from commonMain.
+        if (name.startsWith("ios")) suppress.set(true)
     }
     // A KDoc link that does not resolve fails the build instead of rotting in the published docs.
     dokkaPublications.configureEach {
