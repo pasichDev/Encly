@@ -122,12 +122,6 @@ dokka {
     }
 }
 
-// Dokka 2.2 cannot be stored in the configuration cache that this build turns on ("circular evaluation"
-// of its plugin parameters); the Dokka tasks run without it.
-tasks.matching { it.name.startsWith("dokkaGenerate") }.configureEach {
-    notCompatibleWithConfigurationCache("Dokka 2.2 plugin parameters cannot be serialized")
-}
-
 // Generating the docs is part of `check`, so a broken KDoc link or Module.md fails it.
 tasks.named("check") {
     dependsOn("dokkaGeneratePublicationHtml")
