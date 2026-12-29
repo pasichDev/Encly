@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +108,17 @@ internal const val NOTE_SHEET_PAGE_TAG = "note-sheet-page"
 /** What the sheet shows under the note's title: its quick settings, or a page one of them leads to. */
 private enum class NoteSheetPage { MAIN, TAGS, DESCRIPTION }
 
+/**
+ * Which page the sheet shows, and the height its first page measured. Both outlive the sheet itself: a window resized
+ * across the wide width swaps it for a dialog, and a page shown there without a height would have its own scroll
+ * measured with no limit, which throws.
+ */
+@Stable
+private class NoteSheetPaging {
+    var page by mutableStateOf(NoteSheetPage.MAIN)
+    var rowsHeight by mutableIntStateOf(0)
+}
+
 /** More tags than this fold into a "+N" chip that opens the full tags page. */
 private const val TAG_CHIPS_SHOWN = 6
 
@@ -128,7 +140,7 @@ fun NoteCardBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
     // Per note and per opening: a sheet always opens on its first page.
-    var page by remember(item.note.id, isVisible) { mutableStateOf(NoteSheetPage.MAIN) }
+    val paging = remember(item.note.id, isVisible) { NoteSheetPaging() }
 
     if (isVisible) {
         AdaptiveSheet(
@@ -139,9 +151,9 @@ fun NoteCardBottomSheet(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             // On a page Back returns to the first page; on it Back closes the sheet, as ever.
-            BackHandler(enabled = page != NoteSheetPage.MAIN) { page = NoteSheetPage.MAIN }
+            BackHandler(enabled = paging.page != NoteSheetPage.MAIN) { paging.page = NoteSheetPage.MAIN }
             NoteActionHeader(item)
-            NoteSheetPages(page = page, item = item, onAction = onAction, onPage = { page = it })
+            NoteSheetPages(paging, item, onAction)
         }
     }
 }
@@ -151,22 +163,17 @@ fun NoteCardBottomSheet(
  * each page is given the height it measured, and scrolls what does not fit in it.
  */
 @Composable
-private fun NoteSheetPages(
-    page: NoteSheetPage,
-    item: NoteWithTags,
-    onAction: (NoteAction) -> Unit,
-    onPage: (NoteSheetPage) -> Unit,
-) {
-    var rowsHeight by remember { mutableIntStateOf(0) }
-    val asHighAsRows = if (rowsHeight > 0) {
-        Modifier.height(with(LocalDensity.current) { rowsHeight.toDp() })
+private fun NoteSheetPages(paging: NoteSheetPaging, item: NoteWithTags, onAction: (NoteAction) -> Unit) {
+    val asHighAsRows = if (paging.rowsHeight > 0) {
+        Modifier.height(with(LocalDensity.current) { paging.rowsHeight.toDp() })
     } else {
         Modifier
     }
     val gutter = EnclyTheme.spacing.gutter
+    val onPage = { page: NoteSheetPage -> paging.page = page }
     val back = { onPage(NoteSheetPage.MAIN) }
     AnimatedContent(
-        targetState = page,
+        targetState = paging.page,
         transitionSpec = {
             val towards = if (targetState == NoteSheetPage.MAIN) SlideDirection.End else SlideDirection.Start
             slideIntoContainer(towards, EnclyMotion.long()) togetherWith
@@ -180,7 +187,12 @@ private fun NoteSheetPages(
         val inGutter = Modifier.padding(horizontal = gutter)
         val asPage = inGutter.then(asHighAsRows)
         when (shown) {
-            NoteSheetPage.MAIN -> NoteRows(item, onAction, onPage, inGutter.onSizeChanged { rowsHeight = it.height })
+            NoteSheetPage.MAIN -> NoteRows(
+                item,
+                onAction,
+                onPage,
+                inGutter.onSizeChanged { paging.rowsHeight = it.height },
+            )
 
             NoteSheetPage.TAGS -> TagsPage(
                 selectedTagIds = item.tags.mapTo(HashSet()) { it.id },

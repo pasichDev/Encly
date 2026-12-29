@@ -64,6 +64,9 @@ class KeystorePinFactor : PinHardwareFactor {
             throw PinFactorException(lost = false, cause = e)
         } catch (e: IOException) {
             throw PinFactorException(lost = false, cause = e)
+        } catch (e: RuntimeException) {
+            // As below: the service itself failing is a ProviderException, not a lost key.
+            throw PinFactorException(lost = false, cause = e)
         } ?: throw PinFactorException(lost = true)
         return try {
             Mac.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256).run {

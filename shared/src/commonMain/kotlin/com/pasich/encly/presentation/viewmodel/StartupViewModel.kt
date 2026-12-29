@@ -2,6 +2,7 @@ package com.pasich.encly.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pasich.encly.core.common.suspendRunCatching
 import com.pasich.encly.domain.repository.NotesRepository
 import com.pasich.encly.domain.usecase.note.PurgeExpiredTrashUseCase
 import com.pasich.encly.whatsnew.BundledChangelogs
@@ -61,7 +62,8 @@ class StartupViewModel(
         viewModelScope.launch {
             purgeTrash()
             if (update?.fromBeforeTrashRetention == true) {
-                val inTrash = notes.getTrashNotes().first().size
+                // The vault can lock before the read; the notice is then left out.
+                val inTrash = suspendRunCatching { notes.getTrashNotes().first().size }.getOrDefault(0)
                 if (inTrash > 0) _trashNoticeCount.value = inTrash
             }
         }

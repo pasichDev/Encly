@@ -529,4 +529,23 @@ class TablesAndCodeUiTest {
         press(1, Key.Backspace)
         assertEquals(1, state.blocks.size)
     }
+
+    // --- taller than Compose's Constraints can hold ----------------------------------------------------
+
+    @Test
+    fun aTableCellTallerThanConstraintsCanHoldIsShown() {
+        show(table(listOf("a", "word ".repeat(40_000)), listOf("1", "2")))
+
+        assertEquals(4, fields().fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun aCodeBlockAndAQuoteTallerThanConstraintsCanHoldAreShown() {
+        val long = List(6_000) { "line $it" }.joinToString("\n")
+        show(code(long))
+        rule.runOnIdle { state.load(listOf(Block.QuoteBlock(MutableStateFlow(long)))) }
+        idle()
+
+        assertEquals(1, fields().fetchSemanticsNodes().size)
+    }
 }

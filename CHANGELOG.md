@@ -17,22 +17,30 @@ IzzyOnDroid) and used as the GitHub Release notes.
 - On a computer the vault opens with a passphrase instead of a PIN: 12 to 128 characters, stretched with Argon2id and mixed with the device key; the recovery phrase and backups are the same as on the phone. Limits in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#desktop) ([#106](https://github.com/pasichDev/Encly/issues/106)).
 - Encly for iPhone: each PIN attempt needs the Secure Enclave, Face ID and Touch ID unlock, the vault locks when the app leaves the screen, and the app is hidden in the app switcher ([#107](https://github.com/pasichDev/Encly/issues/107)).
 
-## [3.2.0] - 2026-12-11
+## [3.2.0] - 2026-12-29
 
 versionCode 30200.
 
 ### Added
 
-- The lock screen opens the vault as soon as the last digit of your PIN is typed, without the Unlock button. It is on by default and can be turned off in Settings → Security → Unlock when the PIN is typed. Encly learns your PIN's length at your next unlock with the PIN (or when you set a new PIN), so after the update the first unlock still uses the button. While it is on, the length is kept in the vault's state file; turning it off deletes it, and turning it on asks for your PIN.
+- The lock screen can open the vault as soon as the last digit of your PIN is typed, without the Unlock button. Off by default; turn it on in Settings → Security → Unlock when the PIN is typed (it asks for your PIN). Encly learns the length at your next unlock with the PIN. While it is on, the length is kept in the vault's state file; turning it off deletes it. After a wrong PIN the lock screen waits for the button again.
 
 ### Security
 
-- With auto-unlock on, give the wipe PIN and the duress PIN the same length as your PIN. A longer one is cut off at your PIN's length and counts as a wrong PIN; a shorter one still needs the Unlock button, which someone watching could notice. A wrong or a duress PIN never changes the stored length. See [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
+- With auto-unlock on, give the wipe PIN and the duress PIN the same length as your PIN. A longer one is cut off at your PIN's length the first time and counts as a wrong PIN; a shorter one still needs the Unlock button, which someone watching could notice. See [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
 - The encrypted database is built on SQLCipher 4.21.0 and OpenSSL 3.5.10 (an OpenSSL security release) through Sealite 1.0.2. Existing vaults open as before.
+
+### Fixed
+
+- Opening or adding a task crashed on a tablet and in any wide window.
+- A note with a block of several thousand lines, or a very long table cell, crashed when it was opened.
+- The menu of a note crashed when the vault locked under it, and on its Tags or Description page when the window was resized.
+- Copying a text too large for the system clipboard, a failing Android Keystore while the PIN is checked, an unreadable settings file and a vault that locks right after an update no longer crash the app.
+- A crash in the back gesture's animation on some devices (fixed in Compose 1.13).
 
 ### Changed
 
-- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, the Compose BOM to 2026.12.00, androidx.biometric to 1.4.0, Bouncy Castle to 1.87, the Gradle wrapper to 9.9.3 and Mockito to 5.25.0.
+- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, the Compose BOM to 2026.12.00, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0, kotlinx-datetime to 0.9.0, Bouncy Castle to 1.87, KSP to 2.3.16, the Gradle wrapper to 9.9.3 and Mockito to 5.25.0.
 
 ## [3.1.0] - 2026-11-27
 

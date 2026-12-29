@@ -2,7 +2,11 @@ package com.pasich.encly.presentation.dialogs
 
 import androidx.activity.ComponentDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -57,6 +61,8 @@ import com.pasich.encly.presentation.screen.NoteSheetState
 import com.pasich.encly.presentation.viewmodel.TagListViewModel
 import com.pasich.encly.ui.screens.ComposeScreenTest
 import com.pasich.encly.ui.screens.TestApp
+import com.pasich.encly.ui.theme.LocalWidthClass
+import com.pasich.encly.ui.theme.WidthClass
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -454,5 +460,49 @@ class NoteCardBottomSheetTest : ComposeScreenTest() {
 
         assertEquals(listOf(5L), duplicated)
         assertEquals(0, countText("Groceries"))
+    }
+
+    @Test
+    fun aVaultThatClosesUnderTheSheetLeavesTheNoteAsItWas() {
+        val note = Note(id = 5, title = "Groceries", date = 1L)
+        app.tags.tags.value = tags
+        setScreen(viewModels(app.tagList())) {
+            val sheet =
+                remember { NoteSheetState().apply { open(NoteListItem(NoteWithTags(note, emptyList()), null, "")) } }
+            NoteActionsSheet(
+                sheet = sheet,
+                observeNote = { flow { error("Database session expired") } },
+                onEvent = {},
+                onEdit = {},
+                onDuplicate = {},
+            )
+        }
+        rule.waitForIdle()
+
+        assertEquals(1, countText("Groceries"))
+    }
+
+    @Test
+    fun aWindowResizedOnThePageOfTagsKeepsThePage() {
+        var width by mutableStateOf(WidthClass.Compact)
+        val note = Note(id = 5, title = "Groceries", date = 1L)
+        app.tags.tags.value = manyTags()
+        setScreen(viewModels(app.tagList())) {
+            CompositionLocalProvider(LocalWidthClass provides width) {
+                NoteCardBottomSheet(
+                    isVisible = true,
+                    item = NoteWithTags(note, emptyList()),
+                    onAction = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        rule.onNode(hasText("+2")).performClick()
+        rule.waitForIdle()
+
+        width = WidthClass.Medium
+        rule.waitForIdle()
+
+        rule.onNodeWithText(str(Res.string.no_tag)).assertExists()
     }
 }
