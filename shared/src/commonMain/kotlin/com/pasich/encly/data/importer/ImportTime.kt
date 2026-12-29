@@ -4,6 +4,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -45,7 +46,7 @@ internal object ImportTime {
 
     private val ISO_FORMS: List<(String) -> Long> = listOf(
         { Instant.parse(it).toEpochMilliseconds() },
-        { LocalDateTime.parse(it).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() },
+        { LocalDateTime.parse(it).toInstantHere().toEpochMilliseconds() },
         { LocalDate.parse(it).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds() },
     )
 
@@ -119,6 +120,10 @@ internal object ImportTime {
         else -> null
     }
 
+    /** In the phone's zone; a time the clocks skip moves forward, one they repeat is the first of the two. */
+    private fun LocalDateTime.toInstantHere(): Instant =
+        toInstant(TimeZone.currentSystemDefault(), TransitionHandler.USE_OFFSET_BEFORE)
+
     /** [clock]: regex groups 4..7 are hour, minute, second and am/pm; any may be empty. */
     private fun millis(year: Int, month: Int, day: Int, clock: List<String>): Long? = try {
         val hour = clock[HOUR].toIntOrNull() ?: 0
@@ -128,7 +133,7 @@ internal object ImportTime {
             else -> hour
         }
         LocalDateTime(year, month, day, hour24, clock[MINUTE].toIntOrNull() ?: 0, clock[SECOND].toIntOrNull() ?: 0)
-            .toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+            .toInstantHere().toEpochMilliseconds()
     } catch (_: IllegalArgumentException) {
         null
     }
