@@ -115,17 +115,14 @@ dokka {
     moduleName.set("Encly editor")
     dokkaSourceSets.configureEach {
         includes.from("Module.md")
+        // A Linux host has no iOS dependencies, so Dokka cannot resolve Compose there and warns. The public iOS
+        // declarations are only actuals of common ones, which are documented from commonMain.
+        if (name.startsWith("ios")) suppress.set(true)
     }
     // A KDoc link that does not resolve fails the build instead of rotting in the published docs.
     dokkaPublications.configureEach {
         failOnWarning.set(true)
     }
-}
-
-// Dokka 2.2 cannot be stored in the configuration cache that this build turns on ("circular evaluation"
-// of its plugin parameters); the Dokka tasks run without it.
-tasks.matching { it.name.startsWith("dokkaGenerate") }.configureEach {
-    notCompatibleWithConfigurationCache("Dokka 2.2 plugin parameters cannot be serialized")
 }
 
 // Generating the docs is part of `check`, so a broken KDoc link or Module.md fails it.
