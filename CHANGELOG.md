@@ -21,26 +21,26 @@ IzzyOnDroid) and used as the GitHub Release notes.
 
 versionCode 30200.
 
+### Fixed
+
+- Opening or adding a task no longer crashes on tablets and in wide windows.
+- Notes with a very long block or table cell open instead of crashing.
+- The note menu no longer crashes when the vault locks while it is open, or when the window is resized on its Tags or Description page.
+- Encly no longer crashes when a copied text is too large for the clipboard, when the Android Keystore does not answer, when the settings file is damaged, or when the vault locks right after an update.
+- The back gesture no longer crashes on some devices.
+
 ### Added
 
-- The lock screen can open the vault as soon as the last digit of your PIN is typed, without the Unlock button. Off by default; turn it on in Settings → Security → Unlock when the PIN is typed (it asks for your PIN). Encly learns the length at your next unlock with the PIN. While it is on, the length is kept in the vault's state file; turning it off deletes it. After a wrong PIN the lock screen waits for the button again.
+- Encly can open at the last digit of your PIN, without the Unlock button. It is off by default: turn it on in Settings → Security → Unlock when the PIN is typed. It starts working after your next unlock with the PIN. After a wrong PIN, press Unlock.
 
 ### Security
 
-- With auto-unlock on, give the wipe PIN and the duress PIN the same length as your PIN. A longer one is cut off at your PIN's length the first time and counts as a wrong PIN; a shorter one still needs the Unlock button, which someone watching could notice. See [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
-- The encrypted database is built on SQLCipher 4.21.0 and OpenSSL 3.5.10 (an OpenSSL security release) through Sealite 1.0.2. Existing vaults open as before.
-
-### Fixed
-
-- Opening or adding a task crashed on a tablet and in any wide window.
-- A note with a block of several thousand lines, or a very long table cell, crashed when it was opened.
-- The menu of a note crashed when the vault locked under it, and on its Tags or Description page when the window was resized.
-- Copying a text too large for the system clipboard, a failing Android Keystore while the PIN is checked, an unreadable settings file and a vault that locks right after an update no longer crash the app.
-- A crash in the back gesture's animation on some devices (fixed in Compose 1.13).
+- If you turn this on, give your wipe PIN and duress PIN the same length as your PIN, otherwise they behave differently on the lock screen. While it is on, the length of your PIN is stored on the device, and someone holding the locked phone can find it out. Details are in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
+- The encrypted database now uses SQLCipher 4.21.0 and OpenSSL 3.5.10, which bring security fixes. Your vault opens as before.
 
 ### Changed
 
-- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, the Compose BOM to 2026.12.00, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0, Bouncy Castle to 1.87, KSP to 2.3.16, the Gradle wrapper to 9.9.3 and Mockito to 5.25.0.
+- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0 and Bouncy Castle to 1.87.
 
 ## [3.1.0] - 2026-11-27
 
