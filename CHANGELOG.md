@@ -17,6 +17,31 @@ IzzyOnDroid) and used as the GitHub Release notes.
 - On a computer the vault opens with a passphrase instead of a PIN: 12 to 128 characters, stretched with Argon2id and mixed with the device key; the recovery phrase and backups are the same as on the phone. Limits in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#desktop) ([#106](https://github.com/pasichDev/Encly/issues/106)).
 - Encly for iPhone: each PIN attempt needs the Secure Enclave, Face ID and Touch ID unlock, the vault locks when the app leaves the screen, and the app is hidden in the app switcher ([#107](https://github.com/pasichDev/Encly/issues/107)).
 
+## [3.2.0] - 2026-12-29
+
+versionCode 30200.
+
+### Fixed
+
+- Opening or adding a task no longer crashes on tablets and in wide windows.
+- Notes with a very long block or table cell open instead of crashing.
+- The note menu no longer crashes when the vault locks while it is open, or when the window is resized on its Tags or Description page.
+- Encly no longer crashes when a copied text is too large for the clipboard, when the Android Keystore does not answer, when the settings file is damaged, or when the vault locks right after an update.
+- The back gesture no longer crashes on some devices.
+
+### Added
+
+- Encly can open at the last digit of your PIN, without the Unlock button. It is off by default: turn it on in Settings → Security → Unlock when the PIN is typed. It starts working after your next unlock with the PIN. After a wrong PIN, press Unlock.
+
+### Security
+
+- If you turn this on, give your wipe PIN and duress PIN the same length as your PIN, otherwise they behave differently on the lock screen. While it is on, the length of your PIN is stored on the device, and someone holding the locked phone can find it out. Details are in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#pin-slot).
+- The encrypted database now uses SQLCipher 4.21.0 and OpenSSL 3.5.10, which bring security fixes. Your vault opens as before.
+
+### Changed
+
+- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0 and Bouncy Castle to 1.87.
+
 ## [3.1.0] - 2026-11-27
 
 versionCode 30100.

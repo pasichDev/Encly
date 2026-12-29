@@ -110,6 +110,14 @@ class KeyboardUtilsTest {
     }
 
     @Test
+    fun anEmptyFieldIsLeftUpOrDownWhateverItsLayoutSays() {
+        val notAtAnEdge = CaretLine(onFirst = false, onLast = false, x = 0f)
+        assertTrue(arrow(Key.DirectionUp, cursor = 0, text = "", line = notAtAnEdge))
+        assertTrue(arrow(Key.DirectionDown, cursor = 0, text = "", line = notAtAnEdge))
+        assertEquals(listOf("up", "down"), moves)
+    }
+
+    @Test
     fun leftAtTheStartAndRightAtTheEndMoveOnAndAnywhereElseStayInTheField() {
         assertTrue(arrow(Key.DirectionLeft, cursor = 0))
         assertTrue(arrow(Key.DirectionRight, cursor = 4))

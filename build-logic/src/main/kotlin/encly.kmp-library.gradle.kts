@@ -26,7 +26,12 @@ kotlin {
     }
 
     android {
-        compileSdk = 37
+        // Compose 1.13 needs Android 37.1 to compile against. This changes no runtime behaviour (targetSdk does).
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 26
         // Unit tests of the Android target run on the JVM (task `testAndroidHostTest`), with Robolectric
         // and Android resources where a module needs them.

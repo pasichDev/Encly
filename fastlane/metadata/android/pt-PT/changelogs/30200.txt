@@ -1,0 +1,4 @@
+Encly 3.2.0
+• Falhas corrigidas: abrir uma tarefa num tablet, notas com um bloco muito longo e o menu da nota ao bloquear.
+• Novo: o Encly abre no último dígito do PIN, sem o botão Desbloquear. Ative em Definições → Segurança. Use o mesmo comprimento no PIN de apagamento e no PIN de coação.
+• Atualizados o SQLCipher 4.21.0 e o OpenSSL 3.5.10 (correções de segurança), o Kotlin, o Compose e a biblioteca biométrica.

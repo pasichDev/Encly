@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.pasich.encly.editor.EditorString
@@ -102,21 +104,46 @@ internal fun BlockChrome(
         onCopy = { controller.copiesAcrossBlocks { copyTextRange(markdown = false) } },
         onCut = { controller.copiesAcrossBlocks { cutTextRange() } },
     ) {
-        Box(
+        BlockLayers(
+            overlay = {
+                if (picking) {
+                    PickOverlay(picked) { selection.toggle(block.id) }
+                } else {
+                    BlockHandle(worksOn, { firstLine.intValue }) { selection.select(block.id) }
+                    if (showsLock) ChecklistLockToggle(block, controller, visible, highlights)
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .pickedBackground(picked, MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA))
                 .semantics { selected = picked }
                 .readFirstLine(firstLine)
                 .then(if (showsLock) Modifier.onGloballyPositioned { visible.update(it) } else Modifier),
-        ) {
-            content()
-            if (picking) {
-                PickOverlay(picked) { selection.toggle(block.id) }
-            } else {
-                BlockHandle(worksOn, { firstLine.intValue }) { selection.select(block.id) }
-                if (showsLock) ChecklistLockToggle(block, controller, visible, highlights)
-            }
+            content = content,
+        )
+    }
+}
+
+/**
+ * [content] with [overlay] over it, in a box of the same size: a `Box` with `matchParentSize`, except that the
+ * overlay stops at the tallest size Compose's [Constraints] can hold. A block of a few thousand lines is taller, and
+ * asking for its exact height throws, so the note could not be opened at all.
+ */
+@Composable
+private fun BlockLayers(
+    overlay: @Composable BoxScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(content, { Box(content = overlay) }), modifier = modifier) { (body, over), constraints ->
+        val placeables = body.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = placeables.maxOfOrNull { it.width }.let { maxOf(it ?: 0, constraints.minWidth) }
+        val height = placeables.maxOfOrNull { it.height }.let { maxOf(it ?: 0, constraints.minHeight) }
+        val bounds = Constraints.fitPrioritizingWidth(width, width, height, height)
+        val layers = over.map { it.measure(bounds) }
+        layout(width, height) {
+            placeables.forEach { it.placeRelative(0, 0) }
+            layers.forEach { it.placeRelative(0, 0) }
         }
     }
 }
@@ -187,10 +214,10 @@ private fun Modifier.pickedBackground(picked: Boolean, color: Color): Modifier =
 
 /** Covers the block while blocks are being picked: a tap picks it or lets it go; TalkBack reads its state. */
 @Composable
-private fun BoxScope.PickOverlay(picked: Boolean, onToggle: () -> Unit) {
+private fun PickOverlay(picked: Boolean, onToggle: () -> Unit) {
     Box(
         Modifier
-            .matchParentSize()
+            .fillMaxSize()
             .toggleable(
                 value = picked,
                 interactionSource = remember { MutableInteractionSource() },
@@ -206,30 +233,27 @@ private fun BoxScope.PickOverlay(picked: Boolean, onToggle: () -> Unit) {
  * the middle of the block's first line of text ([firstLine]), or near the top of a block without text.
  */
 @Composable
-private fun BoxScope.BlockHandle(marked: Boolean, firstLine: () -> Int, onSelect: () -> Unit) {
-    // The strip is as tall as the block: an outer box takes the block's size, which a child cannot ask for.
-    Box(Modifier.matchParentSize()) {
-        Box(
-            Modifier
-                .width(HandleWidth)
-                .fillMaxHeight()
-                .pointerInput(onSelect) { detectTapGestures(onLongPress = { onSelect() }) },
-        ) {
-            if (marked) {
-                Icon(
-                    LocalEditorTheme.current.icons.grip,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = GRIP_ALPHA),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset {
-                            val line = firstLine()
-                            val top = if (line == NO_LINE) GripTop.roundToPx() else line - GripSize.roundToPx() / 2
-                            IntOffset(0, top.coerceAtLeast(0))
-                        }
-                        .size(GripSize),
-                )
-            }
+private fun BlockHandle(marked: Boolean, firstLine: () -> Int, onSelect: () -> Unit) {
+    Box(
+        Modifier
+            .width(HandleWidth)
+            .fillMaxHeight()
+            .pointerInput(onSelect) { detectTapGestures(onLongPress = { onSelect() }) },
+    ) {
+        if (marked) {
+            Icon(
+                LocalEditorTheme.current.icons.grip,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = GRIP_ALPHA),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset {
+                        val line = firstLine()
+                        val top = if (line == NO_LINE) GripTop.roundToPx() else line - GripSize.roundToPx() / 2
+                        IntOffset(0, top.coerceAtLeast(0))
+                    }
+                    .size(GripSize),
+            )
         }
     }
 }

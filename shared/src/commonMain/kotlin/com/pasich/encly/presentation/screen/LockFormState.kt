@@ -72,6 +72,9 @@ internal class LockFormState(maxPassphraseUnits: Int = PassphraseInput.MAX_TYPED
     var phraseError by mutableStateOf<StringResource?>(null)
         private set
 
+    /** After a wrong PIN nothing is sent by itself: a PIN longer than the known length could never be typed whole. */
+    private var waitsForButton = false
+
     val lockedOut: Boolean get() = lockoutSeconds > 0L
 
     /** A digit on the keypad; the first digit of a new attempt clears the last error. */
@@ -79,6 +82,17 @@ internal class LockFormState(maxPassphraseUnits: Int = PassphraseInput.MAX_TYPED
         if (pinDigits.isFull || lockedOut || digit !in 0..MAX_DIGIT) return
         if (pinLength == 0) pinError = null
         pinDigits.add(digit)
+    }
+
+    /**
+     * Types [digit] and says whether it made the PIN [autoUnlockLength] digits long, so the lock screen sends it
+     * without the Unlock button (auto-unlock; 0 when it is off). True only for the digit that reaches the length,
+     * never for a digit that was refused (a full PIN, a lockout), and never after a wrong PIN on this lock screen.
+     */
+    fun typeDigit(digit: Int, autoUnlockLength: Int): Boolean {
+        val before = pinLength
+        typeDigit(digit)
+        return !waitsForButton && autoUnlockLength > 0 && pinLength != before && pinLength == autoUnlockLength
     }
 
     fun deleteDigit() = pinDigits.deleteLast()
@@ -113,6 +127,7 @@ internal class LockFormState(maxPassphraseUnits: Int = PassphraseInput.MAX_TYPED
         when (result) {
             PinUnlockResult.WRONG_PIN -> {
                 pinError = Res.string.lock_wrong_pin
+                waitsForButton = true
                 shakeKey++
                 lockoutSeconds = lockoutSecondsLeft(lockoutRemainingMillis)
             }

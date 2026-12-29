@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -481,5 +482,30 @@ class BlockSelectionUiTest {
         rule.waitForIdle()
 
         rule.onNodeWithContentDescription("Lock checklist").assertDoesNotExist()
+    }
+
+    // --- a very long block ---------------------------------------------------------------------------
+
+    /** Taller than the fixed height Compose's Constraints can hold (2^18 px and up, by width). */
+    private fun giant() = text(List(6_000) { "line $it" }.joinToString("\n"))
+
+    @Test
+    fun aBlockTallerThanConstraintsCanHoldIsShown() {
+        show(giant())
+
+        assertTrue(fields()[0].fetchSemanticsNode().size.height > 1 shl 18)
+        assertEquals(emptyList(), picked())
+    }
+
+    @Test
+    fun aBlockTallerThanConstraintsCanHoldIsPickedAndReleased() {
+        show(giant())
+        pick(0)
+        assertEquals(idsOf(0), picked())
+
+        rule.onRoot().performTouchInput { click(Offset(centerX, 100f * density)) }
+        rule.waitForIdle()
+
+        assertEquals(emptyList(), picked())
     }
 }

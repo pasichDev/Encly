@@ -15,10 +15,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.doThrow
+import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -49,6 +53,14 @@ class SensitiveClipTest {
         val clip = clipboard.primaryClip
         assertEquals("secret", clip?.getItemAt(0)?.text.toString())
         assertTrue(isSensitive(clip))
+    }
+
+    @Test
+    fun aClipTheSystemRefusesIsReportedNotThrown() {
+        val refusing = mock(ClipboardManager::class.java)
+        doThrow(RuntimeException("TransactionTooLargeException")).`when`(refusing).setPrimaryClip(any())
+
+        assertFalse(SensitiveClip.copy(refusing, "label", "secret"))
     }
 
     @Test

@@ -64,6 +64,8 @@
     <string name="security_privacy_section">Confidentialité</string>
     <string name="security_keyboard_strict_title">Confidentialité stricte du clavier</string>
     <string name="security_keyboard_strict_desc">Demande au clavier de ne pas faire de suggestions, pas de prédiction dans le cloud et pas de lecture autour du curseur. Désactive la correction automatique, et certains claviers masquent les emoji ou la saisie vocale.</string>
+    <string name="security_auto_unlock_title">Déverrouiller dès la saisie du PIN</string>
+    <string name="security_auto_unlock_desc">Ouvre Encly au dernier chiffre de votre PIN, sans le bouton Déverrouiller. Prend effet après le prochain déverrouillage avec le PIN. Donnez au PIN d\'effacement et au PIN de contrainte la même longueur que votre PIN.</string>
     <string name="security_screenshots_title">Autoriser les captures d’écran jusqu’au verrouillage</string>
     <string name="security_screenshots_desc">Les captures et l’enregistrement d’écran restent bloqués tant que vous ne les autorisez pas ici. L’option se désactive d’elle-même quand Encly se verrouille.</string>
     <string name="security_screenshots_warning_title">Autoriser les captures d’écran ?</string>

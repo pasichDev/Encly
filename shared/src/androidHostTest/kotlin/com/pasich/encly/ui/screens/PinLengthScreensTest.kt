@@ -31,8 +31,8 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 
 /**
- * The PIN of 6 to 12 digits and the choice after the recovery phrase. The PIN screens never submit by themselves;
- * a button does.
+ * The PIN of 6 to 12 digits and the choice after the recovery phrase. The PIN screens submit with a button, except
+ * the lock screen with auto-unlock on, which sends the PIN at the length it remembered.
  */
 @OptIn(ExperimentalTestApi::class)
 class PinLengthScreensTest : ComposeScreenTest() {
@@ -76,6 +76,42 @@ class PinLengthScreensTest : ComposeScreenTest() {
 
         waitFor { currentRoute() == NavRoutes.HomeRoute.name }
         assertEquals("12345678", sent)
+    }
+
+    @Test
+    fun withAutoUnlockTheRememberedLengthIsSentAtItsLastDigit() {
+        var sent = ""
+        `when`(app.security.autoUnlockLength()).thenReturn(8)
+        `when`(app.security.unlockWithPin(anyCharArray())).thenAnswer {
+            sent = String(it.getArgument<CharArray>(0))
+            VaultUnlockResult.SUCCESS
+        }
+        showLock()
+
+        typePin("1234567")
+        rule.waitForIdle()
+        verify(app.security, never()).unlockWithPin(anyCharArray())
+
+        typePin("8")
+
+        waitFor { currentRoute() == NavRoutes.HomeRoute.name }
+        assertEquals("12345678", sent)
+    }
+
+    @Test
+    fun withAutoUnlockAShorterPinStillUnlocksWithTheButton() {
+        var sent = ""
+        `when`(app.security.autoUnlockLength()).thenReturn(8)
+        `when`(app.security.unlockWithPin(anyCharArray())).thenAnswer {
+            sent = String(it.getArgument<CharArray>(0))
+            VaultUnlockResult.SUCCESS
+        }
+        showLock()
+
+        enterPin("123456")
+
+        waitFor { currentRoute() == NavRoutes.HomeRoute.name }
+        assertEquals("123456", sent)
     }
 
     @Test

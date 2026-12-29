@@ -231,7 +231,7 @@ is a thin host around it. Details in [docs/architecture.md](docs/architecture.md
 Requirements:
 
 - **JDK 21** (Android Studio's bundled JBR works).
-- **Android SDK** with `platforms;android-36` and `build-tools;36.0.0` (AGP installs missing
+- **Android SDK** with `platforms;android-37.1` and `build-tools;36.0.0` (AGP installs missing
   build-tools on first build if the SDK directory is writable).
 
 Tell Gradle where the SDK is, either through the environment:
@@ -248,7 +248,7 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ```
 
 Without one of these the build stops with `SDK location not found`. To install the packages
-from the command line: `sdkmanager "platforms;android-36" "build-tools;36.0.0"`.
+from the command line: `sdkmanager "platforms;android-37.1" "build-tools;36.0.0"`.
 
 The app has two distribution flavors with the same application ID: `fdroid` (no Google Play
 links, no baseline profile) and `play`.

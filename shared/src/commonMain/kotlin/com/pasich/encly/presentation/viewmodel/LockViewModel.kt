@@ -109,6 +109,9 @@ class LockViewModel(
     fun recoveryAvailable(): Boolean = securityManager.hasRecoverySeed()
     fun lockoutRemainingMillis(): Long = securityManager.pinLockoutRemainingMillis()
 
+    /** The PIN length at which the lock screen unlocks by itself, or 0 (see [SecurityManager.autoUnlockLength]). */
+    fun autoUnlockLength(): Int = securityManager.autoUnlockLength()
+
     /** Whether the session is closed; changes when any lock screen of the host unlocks or the vault locks. */
     val sessionLocked: StateFlow<Boolean> get() = sessionLockManager.locked
 

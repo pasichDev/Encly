@@ -231,6 +231,17 @@ class KeystorePinFactorTest {
     }
 
     @Test
+    fun aKeystoreServiceThatFailsWhileReadingTheKeyIsTransient() {
+        factor.ensureKey(PinKeySlot.A)
+        FakeAndroidKeyStore.getKeyFailure = ProviderException("Failed to connect to Keystore")
+
+        val e = failure { factor.mac(PinKeySlot.A, byteArrayOf(1)) }
+
+        assertFalse(e.lost)
+        assertTrue(e.cause is ProviderException)
+    }
+
+    @Test
     fun aKeyTheSystemInvalidatedIsLostForGood() {
         factor.ensureKey(PinKeySlot.A)
         FakeAndroidKeyStore.invalidate(aliasA)

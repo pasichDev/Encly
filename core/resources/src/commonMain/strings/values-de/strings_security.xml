@@ -59,6 +59,8 @@
     <string name="security_privacy_section">Datenschutz</string>
     <string name="security_keyboard_strict_title">Strenger Tastatur-Datenschutz</string>
     <string name="security_keyboard_strict_desc">Bittet die Tastatur um keine Vorschläge, keine Cloud-Vorhersage und kein Mitlesen rund um den Cursor. Schaltet die Autokorrektur aus, und manche Tastaturen blenden Emojis oder Spracheingabe aus.</string>
+    <string name="security_auto_unlock_title">Entsperren, sobald die PIN eingegeben ist</string>
+    <string name="security_auto_unlock_desc">Öffnet Encly bei der letzten Ziffer deiner PIN, ohne die Schaltfläche „Entsperren“. Wirkt ab dem nächsten Entsperren mit der PIN. Gib der Lösch-PIN und der Zwangs-PIN dieselbe Länge wie deiner PIN.</string>
     <string name="security_screenshots_title">Screenshots erlauben, bis die App sperrt</string>
     <string name="security_screenshots_desc">Screenshots und Bildschirmaufnahmen bleiben gesperrt, solange du sie hier nicht erlaubst. Die Option schaltet sich aus, sobald Encly sperrt.</string>
     <string name="security_screenshots_warning_title">Screenshots erlauben?</string>

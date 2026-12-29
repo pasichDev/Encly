@@ -9,7 +9,8 @@ import androidx.lifecycle.LifecycleOwner
  *
  * A second request while a prompt is open is ignored: a double tap must not stack prompts. The
  * guard is released by the prompt's answer, or when the activity that showed it stops.
- * androidx.biometric 1.1 does not answer a prompt that cannot be shown or is cut off: its
+ * androidx.biometric 1.1, which this was written against, does not answer a prompt that cannot
+ * be shown or is cut off: its
  * authenticate() only logs "Called after onSaveInstanceState()" and returns, with no callback,
  * when the activity is already stopped; below Android 10 its fragment cancels the prompt
  * internally on ON_STOP without telling the caller; and it drops the answer of a prompt whose

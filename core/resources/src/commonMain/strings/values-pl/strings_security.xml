@@ -69,6 +69,8 @@
     <string name="security_privacy_section">Prywatność</string>
     <string name="security_keyboard_strict_title">Ścisła prywatność klawiatury</string>
     <string name="security_keyboard_strict_desc">Prosi klawiaturę o brak podpowiedzi, brak przewidywania w chmurze i nieodczytywanie tekstu wokół kursora. Wyłącza autokorektę, a niektóre klawiatury ukrywają emoji lub wprowadzanie głosowe.</string>
+    <string name="security_auto_unlock_title">Odblokuj po wpisaniu PIN-u</string>
+    <string name="security_auto_unlock_desc">Otwiera Encly po ostatniej cyfrze PIN-u, bez przycisku Odblokuj. Działa od następnego odblokowania PIN-em. PIN kasujący i PIN przymusowy powinny mieć tę samą długość co Twój PIN.</string>
     <string name="security_screenshots_title">Zezwól na zrzuty ekranu do zablokowania aplikacji</string>
     <string name="security_screenshots_desc">Zrzuty i nagrywanie ekranu pozostają zablokowane, dopóki nie zezwolisz na nie tutaj. Opcja wyłącza się sama, gdy Encly się zablokuje.</string>
     <string name="security_screenshots_warning_title">Zezwolić na zrzuty ekranu?</string>
