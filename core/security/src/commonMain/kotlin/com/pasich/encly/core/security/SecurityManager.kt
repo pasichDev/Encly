@@ -93,8 +93,8 @@ public class SecurityManager(
         /** In [VaultStore]: first-run setup is importing a staged restore into the vault it just opened. */
         private const val RESTORE_PENDING_KEY = "setup.restore_pending"
 
-        /** In [VaultStore]: the user turned auto-unlock off (absent: on). Under `auth.`, so a new vault starts on. */
-        private const val AUTO_UNLOCK_OFF_KEY = "auth.auto_unlock_off"
+        /** In [VaultStore]: the user turned auto-unlock on (absent: off). Under `auth.`, so a new vault starts off. */
+        private const val AUTO_UNLOCK_KEY = "auth.auto_unlock"
 
         /** In [VaultStore]: how many digits the PIN has, for auto-unlock; kept only while auto-unlock is on. */
         private const val AUTO_UNLOCK_LENGTH_KEY = "auth.auto_unlock_length"
@@ -289,9 +289,16 @@ public class SecurityManager(
             return PinChange.FAILED
         }
         val length = pin.size
+        val known = autoUnlockLength()
         val dek = currentKeyCopy()
         val change = try {
-            if (dek == null) PinChange.FAILED else authenticationManager.changePin(pin, dek)
+            // The old length goes first: left behind by a process killed after the new slot was written, a shorter
+            // one would cut every later entry of the new PIN off, and the vault could not be opened with it.
+            if (dek == null || !forgetPinLength()) {
+                PinChange.FAILED
+            } else {
+                authenticationManager.changePin(pin, dek)
+            }
         } finally {
             dek?.let(SensitiveDataCleaner::clear)
             SensitiveDataCleaner.clear(pin)
@@ -299,16 +306,18 @@ public class SecurityManager(
         if (change == PinChange.SET) {
             recoveryStage = RecoveryStage.NONE
             rememberPinLength(length)
+        } else {
+            rememberPinLength(known)
         }
         return change
     }
 
     /**
      * Whether the lock screen opens the vault as soon as the PIN's last digit is typed, without the Unlock button
-     * (Settings → Security, on by default). Only for a PIN: a passphrase has no length to wait for.
+     * (Settings → Security, off by default). Only for a PIN: a passphrase has no length to wait for.
      */
     public fun isAutoUnlockEnabled(): Boolean =
-        secretKind == SecretKind.PIN && !vaultStore.getBoolean(AUTO_UNLOCK_OFF_KEY, false)
+        secretKind == SecretKind.PIN && vaultStore.getBoolean(AUTO_UNLOCK_KEY, false)
 
     /**
      * Turns auto-unlock on or off. Off also forgets the PIN's length, so none is kept while it is off; on remembers
@@ -316,21 +325,21 @@ public class SecurityManager(
      */
     public fun setAutoUnlockEnabled(enabled: Boolean): Boolean = vaultStore.edit {
         if (enabled) {
-            remove(AUTO_UNLOCK_OFF_KEY)
+            putBoolean(AUTO_UNLOCK_KEY, true)
         } else {
-            putBoolean(AUTO_UNLOCK_OFF_KEY, true)
+            remove(AUTO_UNLOCK_KEY)
             remove(AUTO_UNLOCK_LENGTH_KEY)
         }
     }
 
     /**
      * How many digits the lock screen waits for before it unlocks by itself, or 0 when it waits for the Unlock
-     * button: auto-unlock is off, the vault is not unlocked with a PIN, or no length is known yet (a vault set up
-     * before auto-unlock existed, until its next unlock with the PIN).
+     * button: auto-unlock is off, the vault is not unlocked with a PIN, or no length is known yet (it was
+     * turned on and no PIN was typed since).
      *
-     * Only the length of the PIN that opens the real vault is kept. A wipe or duress PIN of another length still
-     * works with the Unlock button when it is shorter; a longer one is cut off at this length, so they should all
-     * have the same length.
+     * A PIN of another length than the one kept still works with the Unlock button when it is shorter; a longer one
+     * is cut off at this length once, and after that miss the lock screen waits for the button. So the PIN, the wipe
+     * PIN and the duress PIN should all have the same length.
      */
     public fun autoUnlockLength(): Int {
         if (!isAutoUnlockEnabled() || authenticationManager.getAuthType() != AuthType.PIN) return 0
@@ -338,9 +347,13 @@ public class SecurityManager(
         return if (length in MIN_PIN_LENGTH..MAX_PIN_LENGTH) length else 0
     }
 
+    /** Forgets the length kept for [autoUnlockLength]; false when the state file could not be written. */
+    private fun forgetPinLength(): Boolean =
+        !vaultStore.contains(AUTO_UNLOCK_LENGTH_KEY) || vaultStore.edit { remove(AUTO_UNLOCK_LENGTH_KEY) }
+
     /**
-     * Keeps [length] for [autoUnlockLength] after the PIN of the real vault was typed right or set. Never after the
-     * duress PIN: what the decoy vault was opened with must change nothing the real vault shows.
+     * Keeps [length] for [autoUnlockLength] after the PIN of the real vault was typed right or set. The duress PIN's
+     * is kept only while none is known (see [openDecoyWithPin]), and the next right PIN replaces it.
      */
     private fun rememberPinLength(length: Int) {
         if (!isAutoUnlockEnabled() || length !in MIN_PIN_LENGTH..MAX_PIN_LENGTH) return
@@ -400,11 +413,7 @@ public class SecurityManager(
             is PinUnlock.Erased -> openWithPin(attempt.dek, length)
 
             // The same result as the PIN: nothing tells the two apart on screen.
-            is PinUnlock.Decoy -> try {
-                if (unlockDecoy(attempt.dek)) VaultUnlockResult.SUCCESS else VaultUnlockResult.DB_ERROR
-            } finally {
-                SensitiveDataCleaner.clear(attempt.dek)
-            }
+            is PinUnlock.Decoy -> openDecoyWithPin(attempt.dek, length)
 
             PinUnlock.WrongPin -> VaultUnlockResult.INVALID_CREDENTIAL
 
@@ -420,6 +429,22 @@ public class SecurityManager(
 
             PinUnlock.Failed -> VaultUnlockResult.DB_ERROR
         }
+    }
+
+    /**
+     * Opens the decoy vault with the [dek] a duress PIN of [length] digits unwrapped; [dek] is wiped. With no length
+     * known the PIN would be learned here, so the duress PIN is too: were it not, the Unlock button would still be
+     * needed the next time with the switch on, and that would tell the vault is the decoy.
+     */
+    private fun openDecoyWithPin(dek: ByteArray, length: Int): VaultUnlockResult = try {
+        if (unlockDecoy(dek)) {
+            if (autoUnlockLength() == 0) rememberPinLength(length)
+            VaultUnlockResult.SUCCESS
+        } else {
+            VaultUnlockResult.DB_ERROR
+        }
+    } finally {
+        SensitiveDataCleaner.clear(dek)
     }
 
     /** Opens the real vault with the [dek] a PIN of [length] digits unwrapped; [dek] is wiped. */

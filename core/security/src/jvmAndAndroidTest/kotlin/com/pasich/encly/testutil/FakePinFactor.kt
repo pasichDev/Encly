@@ -71,7 +71,11 @@ internal class FakePinFactor : PinHardwareFactor {
         resets++
     }
 
+    /** Runs at the start of every MAC: what the store holds while a PIN is checked or set. */
+    var onMac: () -> Unit = {}
+
     override fun mac(slot: PinKeySlot, data: ByteArray): ByteArray {
+        onMac()
         if (unavailable) throw PinFactorException(lost = false, unavailable = true, problem = problem)
         promptOpen?.let {
             asking.countDown()

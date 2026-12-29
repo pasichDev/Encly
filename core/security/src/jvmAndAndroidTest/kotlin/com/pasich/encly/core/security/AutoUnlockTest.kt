@@ -17,11 +17,12 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
 /**
- * Auto-unlock: the lock screen opens at the last digit of the PIN, whose length is remembered only after the PIN of
- * the real vault was typed right or set, never after the duress PIN, and forgotten while the setting is off.
+ * Auto-unlock: off until the user turns it on. The lock screen then opens at the last digit of the PIN, whose length is
+ * remembered after a PIN opened the vault or was set, and forgotten while the setting is off.
  */
 class AutoUnlockTest {
     private lateinit var store: VaultStore
+    private val factor = FakePinFactor()
     private lateinit var auth: AuthenticationManager
     private lateinit var security: SecurityManager
     private val database: VaultDatabase = mock(VaultDatabase::class.java)
@@ -29,7 +30,7 @@ class AutoUnlockTest {
     @Before
     fun setUp() {
         store = tempVaultStore()
-        auth = AuthenticationManager(store, FakePinFactor(), FakeLockoutClock())
+        auth = AuthenticationManager(store, factor, FakeLockoutClock())
         val seed = SeedPhraseManager(store)
         val prefs = InMemoryKeyValueStore()
         security = SecurityManager(prefs, store, seed, database, auth, mock(BiometricManager::class.java)) {}
@@ -49,72 +50,116 @@ class AutoUnlockTest {
         `when`(database.unlockDatabase(anyByteArray(), anyBoolean(), eqValue(VaultKind.DECOY))).thenReturn(true)
     }
 
+    private fun turnOn() = assertTrue(security.setAutoUnlockEnabled(true))
+
+    private fun unlock(pin: String) = security.unlockWithPin(pin.toCharArray())
+
     @Test
-    fun itIsOnByDefaultButWaitsForTheButtonUntilThePinIsTypedOnce() {
+    fun itIsOffUntilTheUserTurnsItOnAndThenWaitsForThePinToBeTypedOnce() {
+        assertFalse(security.isAutoUnlockEnabled())
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
+        assertFalse("nothing about the PIN is kept while it is off", store.contains(LENGTH_KEY))
+
+        turnOn()
         assertTrue(security.isAutoUnlockEnabled())
         assertEquals(0, security.autoUnlockLength())
 
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
-
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
         assertEquals(PIN.length, security.autoUnlockLength())
     }
 
     @Test
     fun aWrongPinRemembersNothing() {
-        assertEquals(VaultUnlockResult.INVALID_CREDENTIAL, security.unlockWithPin("00000000".toCharArray()))
+        turnOn()
+
+        assertEquals(VaultUnlockResult.INVALID_CREDENTIAL, unlock("00000000"))
 
         assertEquals(0, security.autoUnlockLength())
     }
 
     @Test
-    fun theDuressPinNeverChangesTheRememberedLength() {
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
+    fun theDuressPinNeverReplacesTheRememberedLength() {
+        turnOn()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
         security.lock()
 
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(DURESS_PIN.toCharArray()))
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(DURESS_PIN))
 
         assertTrue(security.isDecoySession())
         assertEquals(PIN.length, security.autoUnlockLength())
     }
 
+    /** Else the switch would show on and the button still be needed, which only happens to the duress PIN. */
     @Test
-    fun theDuressPinAloneRemembersNoLength() {
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(DURESS_PIN.toCharArray()))
+    fun withNoLengthKnownTheDuressPinIsLearnedLikeAnyPinAndTheRightPinReplacesIt() {
+        turnOn()
 
-        assertEquals(0, security.autoUnlockLength())
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(DURESS_PIN))
+        assertEquals(DURESS_PIN.length, security.autoUnlockLength())
+
+        // Turned off and on by someone looking at the decoy: it comes back the same way.
+        assertTrue(security.setAutoUnlockEnabled(false))
+        turnOn()
+        security.lock()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(DURESS_PIN))
+        assertEquals(DURESS_PIN.length, security.autoUnlockLength())
+
+        security.lock()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
+        assertEquals(PIN.length, security.autoUnlockLength())
     }
 
     @Test
     fun aNewPinIsRememberedWithItsLength() {
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
+        turnOn()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
 
         assertEquals(PinChange.SET, security.changePin(NEW_PIN.toCharArray()))
 
         assertEquals(NEW_PIN.length, security.autoUnlockLength())
     }
 
+    /** A process killed between the new PIN and its length must not leave the old, shorter length behind. */
     @Test
-    fun turningItOffForgetsTheLengthAndTurningItOnWaitsForTheNextUnlock() {
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
+    fun theOldLengthIsGoneBeforeTheNewPinIsWritten() {
+        turnOn()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
+        val kept = mutableListOf<Boolean>()
+        factor.onMac = { kept += store.contains(LENGTH_KEY) }
+
+        assertEquals(PinChange.SET, security.changePin(LONGER_PIN.toCharArray()))
+
+        assertTrue(kept.isNotEmpty())
+        assertTrue("the length was still there while the PIN changed", kept.none { it })
+        assertEquals(LONGER_PIN.length, security.autoUnlockLength())
+    }
+
+    @Test
+    fun aRefusedNewPinKeepsTheLengthOfTheOldOne() {
+        turnOn()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
+
+        assertEquals(PinChange.IN_USE, security.changePin(DURESS_PIN.toCharArray()))
+
+        assertEquals(PIN.length, security.autoUnlockLength())
+    }
+
+    @Test
+    fun turningItOffForgetsTheLength() {
+        turnOn()
+        assertEquals(VaultUnlockResult.SUCCESS, unlock(PIN))
 
         assertTrue(security.setAutoUnlockEnabled(false))
 
         assertFalse(security.isAutoUnlockEnabled())
         assertEquals(0, security.autoUnlockLength())
         assertFalse(store.contains(LENGTH_KEY))
-
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
-        assertFalse(store.contains(LENGTH_KEY))
-
-        assertTrue(security.setAutoUnlockEnabled(true))
-        assertEquals(0, security.autoUnlockLength())
-        assertEquals(VaultUnlockResult.SUCCESS, security.unlockWithPin(PIN.toCharArray()))
-        assertEquals(PIN.length, security.autoUnlockLength())
     }
 
     private companion object {
         const val PIN = "13579024"
         const val NEW_PIN = "2468135"
+        const val LONGER_PIN = "2468135790"
         const val DURESS_PIN = "975310"
         const val LENGTH_KEY = "auth.auto_unlock_length"
     }

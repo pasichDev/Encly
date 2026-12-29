@@ -49,19 +49,25 @@ This section is about the PIN of Android and iOS.
   The row shows one filled dot per digit typed and no empty rings (it is empty before the first digit, and keeps its
   height so the layout does not move), the dots of a failed attempt stay in the error colour until the next digit is
   typed, and an *Unlock* button sends what was typed.
-- **Auto-unlock** (since 3.2.0, on by default, *Settings → Security → Unlock when the PIN is typed*): the lock screen
+- **Auto-unlock** (since 3.2.0, off by default, *Settings → Security → Unlock when the PIN is typed*): the lock screen
   sends what was typed as soon as it reaches the PIN's length, without the *Unlock* button. For that the length is
-  kept in the state file (`auth.auto_unlock_length`), written only while the setting is on and only after a PIN has
-  opened the vault or a new PIN was set; a wrong PIN and the duress PIN never write it, and a stored value outside 6 to
-  12 is ignored. Turning the setting off deletes the length at once; turning it on asks for the PIN and leaves the
-  length unset until the next unlock with the PIN. Nothing is checked before the last digit, so every attempt still
-  costs one KDF run and counts against the lockout like a press of *Unlock*. The cost is the length itself: someone
-  who copies the state file learns how many digits the PIN has, and a wipe PIN or duress PIN of another length behaves
-  differently on screen. A longer one is cut off at the PIN's length and counts as a wrong attempt; a shorter one
-  needs *Unlock*, which someone watching could notice. So with auto-unlock on, give all three the same length, and
-  turn it off to keep the length out of the state file. The wipe PIN and the duress PIN follow the same 6 to 12 digit
-  rule and the same KDF run, so when the three have one length nothing in the store or on screen tells which of them
-  a PIN is.
+  kept in the state file (`auth.auto_unlock_length`), only while the setting is on. It is written after a PIN has
+  opened the vault or a new PIN was set; a wrong PIN never writes it, and a stored value outside 6 to 12 is ignored.
+  The duress PIN writes it only while no length is known, as any PIN then would: were it left out, the button would
+  still be needed after it with the setting on, and that would tell the decoy vault from the real one. The next
+  unlock with the PIN replaces it. A PIN change deletes the old length before the new slot is written, so an
+  interrupted change leaves no length rather than a wrong one. Turning the setting off deletes the length at once;
+  turning it on asks for the PIN and leaves the length unset until the next unlock with a PIN. Nothing is checked
+  before the last digit, so every attempt still costs one KDF run and counts against the lockout like a press of
+  *Unlock*. After a wrong PIN the lock screen waits for the button until it is shown anew, so a PIN longer than the
+  stored length can always be typed to its end.
+
+  The cost is the length itself: someone who copies the state file reads it, and someone who holds the locked phone
+  learns it by typing any digits until they are sent, for one wrong attempt. A wipe PIN or duress PIN of another
+  length also behaves differently on screen: a longer one is cut off the first time and counts as a wrong attempt, a
+  shorter one needs *Unlock*. So with auto-unlock on, give all three the same length. The wipe PIN and the duress PIN
+  follow the same 6 to 12 digit rule and the same KDF run, so when the three have one length nothing in the store or
+  on screen tells which of them a PIN is.
 - The PIN KEK has two halves, mixed with HKDF-SHA256 (`info = "encly/pin/kek/v3"`, the slot's
   random 16-byte salt as HKDF salt):
   - **software:** PBKDF2-HMAC-SHA256 (600,000 iterations) of the PIN and the salt;

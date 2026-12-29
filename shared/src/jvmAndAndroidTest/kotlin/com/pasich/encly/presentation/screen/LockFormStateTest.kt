@@ -71,6 +71,19 @@ class LockFormStateTest {
         assertEquals(12, form.pinLength)
     }
 
+    /** The way in for a PIN longer than the length known: it is cut off once, then typed whole and sent by the button. */
+    @Test
+    fun afterAWrongPinALongerOneCanBeTypedToItsEnd() {
+        "123456".forEach { form.typeDigit(it.digitToInt(), autoUnlockLength = 6) }
+        form.takePin()
+        form.onPinResult(PinUnlockResult.WRONG_PIN, lockoutRemainingMillis = 0L)
+
+        val fired = "12345678".map { form.typeDigit(it.digitToInt(), autoUnlockLength = 6) }
+
+        assertTrue(fired.none { it })
+        assertEquals("12345678", String(form.takePin()))
+    }
+
     @Test
     fun aDigitRefusedDuringALockoutNeverFiresAutoUnlock() {
         typePin("12345")

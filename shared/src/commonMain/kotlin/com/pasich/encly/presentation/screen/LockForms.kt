@@ -124,7 +124,13 @@ private fun PinLockContent(form: LockFormState, capabilities: LockCapabilities, 
     PinLockoutTicker(form.lockedOut, actions.lockoutRemainingMillis) { form.lockoutSeconds = it }
     // Digits typed but never submitted do not outlive the lock screen.
     DisposableEffect(form) { onDispose { form.clearPin() } }
-    val submit = { submitSecret(form.takePin(), actions.checks.pin, actions) { r, ms -> form.onPinResult(r, ms) } }
+    // Read when it runs: the button pressed right after the last digit sent the PIN finds the form already emptied,
+    // and an empty PIN would be charged as an attempt.
+    val submit = {
+        if (form.canSubmitPin) {
+            submitSecret(form.takePin(), actions.checks.pin, actions) { r, ms -> form.onPinResult(r, ms) }
+        }
+    }
 
     val shownError = form.pinError
     PinEntryScaffold(
