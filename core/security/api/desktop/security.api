@@ -672,6 +672,7 @@ public final class com/pasich/encly/core/security/JvmVaultFileIoKt {
 }
 
 public final class com/pasich/encly/core/security/KeyStoreProblem : java/lang/Enum {
+	public static final field DEVICE_LOCKED Lcom/pasich/encly/core/security/KeyStoreProblem;
 	public static final field DISMISSED Lcom/pasich/encly/core/security/KeyStoreProblem;
 	public static final field LOCKED Lcom/pasich/encly/core/security/KeyStoreProblem;
 	public static final field NOT_RUNNING Lcom/pasich/encly/core/security/KeyStoreProblem;

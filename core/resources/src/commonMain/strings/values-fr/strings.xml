@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Impossible d\'enregistrer le code PIN</string>
     <string name="pin_update_failed">Impossible de mettre à jour le code PIN. Veuillez réessayer.</string>
     <string name="key_store_unavailable">Déverrouillez le trousseau de clés du système et réessayez</string>
+    <string name="key_store_device_locked">Le système considère toujours l’appareil comme verrouillé. Verrouillez l’écran, déverrouillez-le avec votre code PIN, schéma ou mot de passe (pas avec le visage), puis réessayez.</string>
 
 
     <string name="press_to_edit">Appuyez pour commencer à écrire…</string>

@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Не вдалося зберегти PIN</string>
     <string name="pin_update_failed">Не вдалося оновити PIN. Спробуйте ще раз.</string>
     <string name="key_store_unavailable">Розблокуйте системне сховище ключів і спробуйте ще раз</string>
+    <string name="key_store_device_locked">Система досі вважає пристрій заблокованим. Заблокуйте екран, розблокуйте його PIN-кодом, графічним ключем або паролем (не обличчям) і спробуйте ще раз.</string>
 
 
     <string name="press_to_edit">Натисніть, щоб почати редагування…</string>

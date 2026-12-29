@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Impossibile salvare il PIN</string>
     <string name="pin_update_failed">Impossibile aggiornare il PIN. Riprova.</string>
     <string name="key_store_unavailable">Sblocca il portachiavi di sistema e riprova</string>
+    <string name="key_store_device_locked">Il sistema considera ancora bloccato il dispositivo. Blocca lo schermo, sbloccalo con PIN, sequenza o password (non con il volto) e riprova.</string>
 
 
     <string name="press_to_edit">Tocca per iniziare a scrivere…</string>

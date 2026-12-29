@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.pasich.encly.core.resources.Res
 import com.pasich.encly.core.resources.error_database_open
 import com.pasich.encly.core.resources.error_keystore_unavailable
+import com.pasich.encly.core.resources.key_store_device_locked
 import com.pasich.encly.core.resources.key_store_unavailable
 import com.pasich.encly.core.resources.keyring_no_default
 import com.pasich.encly.core.resources.keyring_not_running
@@ -141,6 +142,8 @@ internal class LockFormState(maxPassphraseUnits: Int = PassphraseInput.MAX_TYPED
             PinUnlockResult.KEY_STORE_NO_DEFAULT -> pinError = Res.string.keyring_no_default
 
             PinUnlockResult.KEY_STORE_DISMISSED -> pinError = Res.string.keyring_prompt_dismissed
+
+            PinUnlockResult.KEY_STORE_DEVICE_LOCKED -> pinError = Res.string.key_store_device_locked
 
             PinUnlockResult.KEY_NOT_FOUND -> keyNotFound = true
 

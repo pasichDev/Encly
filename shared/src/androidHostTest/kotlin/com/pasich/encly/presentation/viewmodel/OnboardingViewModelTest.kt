@@ -6,6 +6,7 @@ import com.pasich.encly.core.backup.BackupSecret
 import com.pasich.encly.core.common.UiText
 import com.pasich.encly.core.resources.Res
 import com.pasich.encly.core.resources.backup_error_wrong_phrase
+import com.pasich.encly.core.resources.key_store_device_locked
 import com.pasich.encly.core.resources.key_store_unavailable
 import com.pasich.encly.core.resources.keyring_no_default
 import com.pasich.encly.core.resources.keyring_not_running
@@ -355,6 +356,7 @@ class OnboardingViewModelTest {
             KeyStoreProblem.LOCKED to Res.string.key_store_unavailable,
             KeyStoreProblem.NO_DEFAULT to Res.string.keyring_no_default,
             KeyStoreProblem.DISMISSED to Res.string.keyring_prompt_dismissed,
+            KeyStoreProblem.DEVICE_LOCKED to Res.string.key_store_device_locked,
             KeyStoreProblem.OTHER to Res.string.key_store_unavailable,
         )
         val vm = viewModel()

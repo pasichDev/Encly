@@ -42,6 +42,8 @@ import kotlinx.coroutines.withContext
  * KEY_STORE_NO_DEFAULT (it has no default collection) and KEY_STORE_DISMISSED (its prompt was not answered) say which.
  * KEY_NOT_FOUND: the keyring answered but holds no key, which may only be another keyring; the vault is intact.
  * Android never reports any of them.
+ * KEY_STORE_DEVICE_LOCKED: the system refuses the PIN key as if the device were locked (Android, after an unlock with
+ * the face for one); nothing was counted, and unlocking the screen with its own code brings the key back.
  * KEY_STORE_FAILED: the device's key store did not answer this time; nothing was counted and the database is fine.
  * DEVICE_LOCKED: the credential was right, but the operating system reports the screen as locked, so the vault was
  * closed again; the lock screen says so.
@@ -55,6 +57,7 @@ enum class PinUnlockResult {
     KEY_STORE_NOT_RUNNING,
     KEY_STORE_NO_DEFAULT,
     KEY_STORE_DISMISSED,
+    KEY_STORE_DEVICE_LOCKED,
     KEY_NOT_FOUND,
     KEY_STORE_FAILED,
     DB_ERROR,
@@ -168,6 +171,7 @@ class LockViewModel(
         KeyStoreProblem.NOT_RUNNING -> PinUnlockResult.KEY_STORE_NOT_RUNNING
         KeyStoreProblem.NO_DEFAULT -> PinUnlockResult.KEY_STORE_NO_DEFAULT
         KeyStoreProblem.DISMISSED -> PinUnlockResult.KEY_STORE_DISMISSED
+        KeyStoreProblem.DEVICE_LOCKED -> PinUnlockResult.KEY_STORE_DEVICE_LOCKED
         KeyStoreProblem.LOCKED, KeyStoreProblem.OTHER, null -> PinUnlockResult.KEY_STORE_UNAVAILABLE
     }
 

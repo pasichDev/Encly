@@ -6,6 +6,7 @@ import com.pasich.encly.core.resources.biometric_change_not_confirmed
 import com.pasich.encly.core.resources.biometric_enroll_failed
 import com.pasich.encly.core.resources.error_keystore_unavailable
 import com.pasich.encly.core.resources.key_not_found_title
+import com.pasich.encly.core.resources.key_store_device_locked
 import com.pasich.encly.core.resources.key_store_unavailable
 import com.pasich.encly.core.resources.keyring_no_default
 import com.pasich.encly.core.resources.keyring_not_running
@@ -147,6 +148,7 @@ class SecuritySettingsViewModelTest {
             Triple(PinCheck.KEY_STORE_UNAVAILABLE, KeyStoreProblem.LOCKED, Res.string.key_store_unavailable),
             Triple(PinCheck.KEY_STORE_UNAVAILABLE, KeyStoreProblem.NO_DEFAULT, Res.string.keyring_no_default),
             Triple(PinCheck.KEY_STORE_UNAVAILABLE, KeyStoreProblem.DISMISSED, Res.string.keyring_prompt_dismissed),
+            Triple(PinCheck.KEY_STORE_UNAVAILABLE, KeyStoreProblem.DEVICE_LOCKED, Res.string.key_store_device_locked),
             Triple(PinCheck.KEY_STORE_UNAVAILABLE, null, Res.string.key_store_unavailable),
             Triple(PinCheck.KEY_NOT_FOUND, null, Res.string.key_not_found_title),
             Triple(PinCheck.KEY_STORE_FAILED, null, Res.string.error_keystore_unavailable),

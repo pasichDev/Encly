@@ -3,6 +3,7 @@ package com.pasich.encly.presentation.viewmodel
 import com.pasich.encly.core.resources.Res
 import com.pasich.encly.core.resources.error_keystore_unavailable
 import com.pasich.encly.core.resources.key_not_found_title
+import com.pasich.encly.core.resources.key_store_device_locked
 import com.pasich.encly.core.resources.key_store_unavailable
 import com.pasich.encly.core.resources.keyring_no_default
 import com.pasich.encly.core.resources.keyring_not_running
@@ -18,6 +19,7 @@ internal fun keyStoreMessage(problem: KeyStoreProblem?): StringResource = when (
     KeyStoreProblem.NOT_RUNNING -> Res.string.keyring_not_running
     KeyStoreProblem.NO_DEFAULT -> Res.string.keyring_no_default
     KeyStoreProblem.DISMISSED -> Res.string.keyring_prompt_dismissed
+    KeyStoreProblem.DEVICE_LOCKED -> Res.string.key_store_device_locked
     KeyStoreProblem.LOCKED, KeyStoreProblem.OTHER, null -> Res.string.key_store_unavailable
 }
 

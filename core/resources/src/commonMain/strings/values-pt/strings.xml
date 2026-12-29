@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Não foi possível salvar o PIN</string>
     <string name="pin_update_failed">Não foi possível atualizar o PIN. Tente novamente.</string>
     <string name="key_store_unavailable">Desbloqueie o chaveiro do sistema e tente novamente</string>
+    <string name="key_store_device_locked">O sistema ainda considera o dispositivo bloqueado. Bloqueie a tela, desbloqueie-a com PIN, padrão ou senha (não com o rosto) e tente novamente.</string>
 
 
     <string name="press_to_edit">Toque para começar a editar…</string>

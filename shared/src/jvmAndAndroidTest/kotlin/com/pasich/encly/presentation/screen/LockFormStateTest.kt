@@ -3,6 +3,7 @@ package com.pasich.encly.presentation.screen
 import com.pasich.encly.core.resources.Res
 import com.pasich.encly.core.resources.error_database_open
 import com.pasich.encly.core.resources.error_keystore_unavailable
+import com.pasich.encly.core.resources.key_store_device_locked
 import com.pasich.encly.core.resources.key_store_unavailable
 import com.pasich.encly.core.resources.keyring_no_default
 import com.pasich.encly.core.resources.keyring_not_running
@@ -150,6 +151,7 @@ class LockFormStateTest {
             PinUnlockResult.KEY_STORE_NOT_RUNNING to Res.string.keyring_not_running,
             PinUnlockResult.KEY_STORE_NO_DEFAULT to Res.string.keyring_no_default,
             PinUnlockResult.KEY_STORE_DISMISSED to Res.string.keyring_prompt_dismissed,
+            PinUnlockResult.KEY_STORE_DEVICE_LOCKED to Res.string.key_store_device_locked,
         )
         for ((result, message) in cases) {
             form.onPinResult(result, lockoutRemainingMillis = 0L)

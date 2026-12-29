@@ -23,7 +23,7 @@ import javax.crypto.spec.SecretKeySpec
 /**
  * A software stand-in for the "AndroidKeyStore" provider, which the JVM does not have. It holds
  * HMAC-SHA256 keys in memory and lets a test make the Keystore misbehave the ways the real one
- * does: reject StrongBox, fail to generate, forget or invalidate a key, throw from any call.
+ * does: reject StrongBox, fail to generate, refuse a key it made, forget or invalidate a key, throw from any call.
  * [install] before the test and [uninstall] after it.
  */
 internal object FakeAndroidKeyStore {
@@ -38,6 +38,9 @@ internal object FakeAndroidKeyStore {
 
     /** Made to fail: called with the spec about to be used; throw from it to fail that attempt. */
     var onGenerate: (KeyGenParameterSpec) -> Unit = {}
+
+    /** Made to fail: called with the spec of the key a MAC is about to use; throw from it to refuse that key. */
+    var onUse: (KeyGenParameterSpec) -> Unit = {}
 
     /** Throws from `containsAlias` and `deleteEntry`. */
     var aliasFailure: Throwable? = null
@@ -60,6 +63,7 @@ internal object FakeAndroidKeyStore {
         keys.clear()
         specs.clear()
         onGenerate = {}
+        onUse = {}
         aliasFailure = null
         getKeyFailure = null
     }
@@ -75,6 +79,16 @@ internal object FakeAndroidKeyStore {
 
     /** A key the hardware has given up on: using it throws [KeyPermanentlyInvalidatedException]. */
     private object InvalidatedKey : SecretKey {
+        override fun getAlgorithm(): String = HMAC
+        override fun getFormat(): String? = null
+        override fun getEncoded(): ByteArray? = null
+    }
+
+    /**
+     * A generated HMAC key. Like the real one it never gives its bytes away: `Mac.init` tries the next provider when
+     * one refuses the key, and with the bytes at hand the software provider would sign with a key the Keystore refused.
+     */
+    private class KeystoreHmacKey(val spec: KeyGenParameterSpec, val software: SecretKey) : SecretKey {
         override fun getAlgorithm(): String = HMAC
         override fun getFormat(): String? = null
         override fun getEncoded(): ByteArray? = null
@@ -113,7 +127,9 @@ internal object FakeAndroidKeyStore {
             val current = checkNotNull(spec)
             specs += current
             onGenerate(current)
-            val key = SecretKeySpec(ByteArray(current.keySize / 8).also { SecureRandom().nextBytes(it) }, algorithm)
+            val software =
+                SecretKeySpec(ByteArray(current.keySize / 8).also { SecureRandom().nextBytes(it) }, algorithm)
+            val key = if (algorithm == HMAC) KeystoreHmacKey(current, software) else software
             keys[current.keystoreAlias] = key
             return key
         }
@@ -127,7 +143,12 @@ internal object FakeAndroidKeyStore {
 
         override fun engineInit(key: Key, params: AlgorithmParameterSpec?) {
             if (key === InvalidatedKey) throw KeyPermanentlyInvalidatedException()
-            real.init(key)
+            if (key is KeystoreHmacKey) {
+                onUse(key.spec)
+                real.init(key.software)
+            } else {
+                real.init(key)
+            }
         }
 
         override fun engineUpdate(input: Byte) = real.update(input)

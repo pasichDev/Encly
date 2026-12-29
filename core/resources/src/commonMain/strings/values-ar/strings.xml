@@ -229,6 +229,7 @@
     <string name="pin_save_failed">تعذّر حفظ رمز PIN</string>
     <string name="pin_update_failed">تعذّر تحديث رمز PIN. حاول مرة أخرى.</string>
     <string name="key_store_unavailable">افتح قفل سلسلة المفاتيح في النظام وحاول مرة أخرى</string>
+    <string name="key_store_device_locked">لا يزال النظام يعتبر الجهاز مقفلاً. اقفل الشاشة، ثم افتحها برمز PIN أو النقش أو كلمة المرور (وليس بالوجه)، وحاول مرة أخرى.</string>
 
     <string name="press_to_edit">اضغط لبدء التحرير…</string>
 

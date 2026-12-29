@@ -4,6 +4,7 @@ import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
+import android.security.keystore.UserNotAuthenticatedException
 import com.pasich.encly.core.AppLogger
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -19,14 +20,14 @@ import javax.crypto.SecretKey
 /**
  * [PinHardwareFactor] on AndroidKeyStore: a non-exportable 256-bit HMAC key, in StrongBox
  * when the device has one (falling back to the TEE), usable only while the device is unlocked
- * (API 28+).
+ * where that works (Android 15+, see [keyOptions]). A key made by an earlier version is kept as it is.
  */
 // Keystore reports several failures (StrongBox missing, rejected parameters, provider errors)
 // as RuntimeExceptions; each one is mapped to a PinFactorException here, never let through.
 @Suppress("TooGenericExceptionCaught")
 @SingleIn(AppScope::class)
 @Inject
-class KeystorePinFactor : PinHardwareFactor {
+class KeystorePinFactor(private val deviceLock: DeviceLockWatcher) : PinHardwareFactor {
     private val keyStore by lazy { KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) } }
 
     override fun ensureKey(slot: PinKeySlot): Boolean {
@@ -49,7 +50,7 @@ class KeystorePinFactor : PinHardwareFactor {
         try {
             generate(slot)
         } catch (e: GeneralSecurityException) {
-            throw PinFactorException(lost = false, cause = e)
+            throw transient(e)
         } catch (e: RuntimeException) {
             throw PinFactorException(lost = false, cause = e)
         }
@@ -69,14 +70,11 @@ class KeystorePinFactor : PinHardwareFactor {
             throw PinFactorException(lost = false, cause = e)
         } ?: throw PinFactorException(lost = true)
         return try {
-            Mac.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256).run {
-                init(key)
-                doFinal(data)
-            }
+            sign(key, data)
         } catch (e: KeyPermanentlyInvalidatedException) {
             throw PinFactorException(lost = true, cause = e)
         } catch (e: GeneralSecurityException) {
-            throw PinFactorException(lost = false, cause = e)
+            throw transient(e)
         } catch (e: RuntimeException) {
             // Keystore reports some failures as ProviderException.
             throw PinFactorException(lost = false, cause = e)
@@ -97,22 +95,21 @@ class KeystorePinFactor : PinHardwareFactor {
     }
 
     /**
-     * StrongBox first; a device without one (or whose StrongBox lacks HMAC) falls back to the
-     * TEE. The unlocked-device requirement is dropped only if the platform rejects it outright.
+     * Makes the strongest key that works here. StrongBox first; a device without one (or whose StrongBox lacks HMAC)
+     * falls back to the TEE. A key counts only once it has signed: some systems make a key that is usable only while
+     * the device is unlocked, and then refuse it on an unlocked device. That requirement is dropped only when no key
+     * that has it works, and never while the device really is locked, when refusing it is right.
      */
     private fun generate(slot: PinKeySlot) {
-        val attempts = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(Options(strongBox = true, unlockedOnly = true))
-            add(Options(strongBox = false, unlockedOnly = true))
-            add(Options(strongBox = false, unlockedOnly = false))
-        }
         var last: Exception? = null
-        for (options in attempts) {
+        for (options in keyOptions()) {
+            if (!options.unlockedOnly && last?.let(::isRefusedAsLocked) == true && deviceLock.isDeviceLocked()) break
             try {
-                KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, KEYSTORE_PROVIDER).run {
+                val key = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, KEYSTORE_PROVIDER).run {
                     init(spec(alias(slot), options))
                     generateKey()
                 }
+                sign(key, KEY_CHECK).fill(0)
                 return
             } catch (e: GeneralSecurityException) {
                 last = e
@@ -125,6 +122,26 @@ class KeystorePinFactor : PinHardwareFactor {
         }
         throw last ?: error("no key generated")
     }
+
+    /**
+     * What to ask for, strongest first. "Usable only while the device is unlocked" is asked for from Android 15:
+     * before that the platform refuses such keys after an unlock with a weak biometric (the face on many phones) and on
+     * a device without a screen lock, and advises against them (`setUnlockedDeviceRequired`).
+     */
+    private fun keyOptions(): List<Options> = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            add(Options(strongBox = true, unlockedOnly = true))
+            add(Options(strongBox = false, unlockedOnly = true))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(Options(strongBox = true, unlockedOnly = false))
+        add(Options(strongBox = false, unlockedOnly = false))
+    }
+
+    private fun sign(key: SecretKey, data: ByteArray): ByteArray =
+        Mac.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256).run {
+            init(key)
+            doFinal(data)
+        }
 
     private fun spec(alias: String, options: Options): KeyGenParameterSpec {
         val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
@@ -159,6 +176,9 @@ class KeystorePinFactor : PinHardwareFactor {
         const val KEY_ALIAS_B = "encly_pin_factor_v3b"
         const val HMAC_KEY_BITS = 256
 
+        /** What a new key signs once to show that it works; the result is thrown away. */
+        val KEY_CHECK = "encly/pin/key-check".encodeToByteArray()
+
         /**
          * The platform's own Keystore error. By name: the class is public only from API 33, and is the cause
          * of a failed `getKey` on every version.
@@ -173,4 +193,17 @@ class KeystorePinFactor : PinHardwareFactor {
             PinKeySlot.B -> KEY_ALIAS_B
         }
     }
+}
+
+/**
+ * The system refused the key as if the device were locked. These keys ask for no user authentication, so nothing
+ * else makes the Keystore answer this.
+ */
+private fun isRefusedAsLocked(e: Exception): Boolean = e is UserNotAuthenticatedException
+
+/** [e] as a failure that may pass, saying so when the system takes the device for locked. */
+private fun transient(e: Exception): PinFactorException = if (isRefusedAsLocked(e)) {
+    PinFactorException(lost = false, cause = e, unavailable = true, problem = KeyStoreProblem.DEVICE_LOCKED)
+} else {
+    PinFactorException(lost = false, cause = e)
 }

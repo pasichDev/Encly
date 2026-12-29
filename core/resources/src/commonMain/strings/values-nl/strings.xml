@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Kan de pincode niet opslaan</string>
     <string name="pin_update_failed">Kan de pincode niet bijwerken. Probeer het opnieuw.</string>
     <string name="key_store_unavailable">Ontgrendel de sleutelhanger van het systeem en probeer het opnieuw</string>
+    <string name="key_store_device_locked">Het systeem beschouwt het apparaat nog als vergrendeld. Vergrendel het scherm, ontgrendel het met je pincode, patroon of wachtwoord (niet met je gezicht) en probeer het opnieuw.</string>
 
 
     <string name="press_to_edit">Tik om te beginnen met bewerken…</string>
