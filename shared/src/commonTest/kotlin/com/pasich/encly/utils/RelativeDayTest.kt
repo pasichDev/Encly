@@ -2,7 +2,6 @@ package com.pasich.encly.utils
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +14,7 @@ class RelativeDayTest {
     private val zone = TimeZone.of("Europe/Kyiv")
 
     private fun at(year: Int, month: Int, day: Int, hour: Int, minute: Int = 30): Instant =
-        LocalDateTime(year, month, day, hour, minute, 0).toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
+        LocalDateTime(year, month, day, hour, minute, 0).toInstant(zone)
 
     private val now = at(2026, 3, 10, 12, 0)
 

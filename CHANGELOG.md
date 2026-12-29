@@ -40,7 +40,7 @@ versionCode 30200.
 
 ### Changed
 
-- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, the Compose BOM to 2026.12.00, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0, kotlinx-datetime to 0.9.0, Bouncy Castle to 1.87, KSP to 2.3.16, the Gradle wrapper to 9.9.3 and Mockito to 5.25.0.
+- Updated Kotlin to 2.5.0, Compose Multiplatform to 1.13.0, the Compose BOM to 2026.12.00, Material 3 to 1.5.0, androidx.biometric to 1.4.0, androidx.core to 1.20.0, Bouncy Castle to 1.87, KSP to 2.3.16, the Gradle wrapper to 9.9.3 and Mockito to 5.25.0.
 
 ## [3.1.0] - 2026-11-27
 
