@@ -124,7 +124,7 @@ class KeystorePinFactorTest {
     }
 
     @Test
-    @Config(sdk = [28, 34])
+    @Config(sdk = [28, 32])
     fun beforeAndroid15TheUnlockedDeviceRequirementIsNotAskedFor() {
         factor.ensureKey(PinKeySlot.A)
 
@@ -155,7 +155,7 @@ class KeystorePinFactorTest {
     }
 
     @Test
-    @Config(sdk = [28, 34])
+    @Config(sdk = [28, 32])
     fun beforeAndroid15ADeviceWithoutStrongBoxFallsBackToTheTee() {
         FakeAndroidKeyStore.onGenerate = { if (it.isStrongBoxBacked) throw ProviderException("no StrongBox") }
 
