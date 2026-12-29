@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Run from the repository root on x86-64 Linux with JDK 21 and the Android SDK.
-# Requires curl, jq, squashfs-tools and desktop-file-utils.
+# Requires curl, squashfs-tools and desktop-file-utils.
 set -euo pipefail
+# The AppImage runtime, pinned: a dated release of AppImage/type2-runtime (never `continuous`, which changes) and
+# its SHA-256. Change both lines together.
+runtime_url=https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+runtime_sha256=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
 [[ $(uname -sm) == 'Linux x86_64' ]]
 bash ./gradlew :desktopApp:desktopTest :desktopApp:createDistributable
 out="$PWD/desktopApp/build/appimage"
@@ -35,11 +39,8 @@ desktop-file-validate "$app/encly.desktop"
 printf '#!/bin/sh\nexec "$(dirname "$0")/encly/bin/%s" "$@"\n' "$launcher" > "$app/AppRun"
 chmod 755 "$app/AppRun"
 cd "$work"
-curl -fsSL --retry 3 https://api.github.com/repos/AppImage/type2-runtime/releases/tags/continuous > release.json
-asset=$(jq -ce '.assets[] | select(.name=="runtime-x86_64")' release.json)
-digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$asset")
-curl -fsSL --retry 3 "$(jq -er .browser_download_url <<< "$asset")" -o runtime
-echo "${digest#sha256:}  runtime" | sha256sum -c -
+curl -fsSL --retry 3 "$runtime_url" -o runtime
+echo "$runtime_sha256  runtime" | sha256sum -c -
 file=Encly-x86_64.AppImage
 mksquashfs AppDir payload -noappend -all-root -comp gzip -no-progress
 cat runtime payload > "$file"
