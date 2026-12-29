@@ -147,4 +147,20 @@ class CoverageGapsTest {
         assertEquals("ab- y", joined)
         assertEquals("y", replaced)
     }
+
+    @Test
+    fun copiedBlocksThatStartWithAListGoAfterTheTextBeforeTheCursor() {
+        val paragraph = text("abc")
+        val editor = editorOf(paragraph)
+        editor.rememberCopied("a\nb", listOf(list("a"), text("b")))
+
+        val kept = editor.pasteCopied(paragraph.id, null, "abc", "a\nb", "")
+
+        assertEquals("abc", kept)
+        assertEquals(3, editor.blocks.size)
+        assertEquals(paragraph.id, editor.blocks[0].id)
+        assertEquals("abc", paragraph.text.value)
+        assertEquals(listOf("a"), (editor.blocks[1] as Block.ListBlock).items.value.map { it.value })
+        assertEquals("b", (editor.blocks[2] as Block.TextBlock).text.value)
+    }
 }

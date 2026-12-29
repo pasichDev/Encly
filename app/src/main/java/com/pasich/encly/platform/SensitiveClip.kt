@@ -21,6 +21,8 @@ import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.pasich.encly.core.AppLogger
+import com.pasich.encly.core.common.suspendRunCatching
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -56,6 +58,8 @@ object SensitiveClip {
     private const val KEY_STAMP = "stamp"
     private const val KEY_COPIED_AT = "copied_at"
     private const val KEY_DUE = "due"
+
+    private const val TAG = "SensitiveClip"
 
     /** Reads of an unreadable clipboard right after a foreground (the window may not hold focus yet). */
     private const val FOREGROUND_RETRIES = 4
@@ -99,12 +103,22 @@ object SensitiveClip {
         scope.launch { vaultLocked.collect { if (it) onVaultLocked(clipboard) } }
     }
 
-    /** Copies [text] under [label] as a sensitive clip that clears itself. */
-    fun copy(clipboard: ClipboardManager, label: CharSequence, text: CharSequence) {
+    /**
+     * Copies [text] under [label] as a sensitive clip that clears itself. False when the system did not take it: a
+     * text too large for one Binder call, or a clipboard service that refuses or is gone, is thrown at the caller.
+     */
+    @Suppress("TooGenericExceptionCaught") // The Binder failures arrive as plain RuntimeExceptions.
+    fun copy(clipboard: ClipboardManager, label: CharSequence, text: CharSequence): Boolean {
         val clip = ClipData.newPlainText(label, text)
         markSensitive(clip)
-        clipboard.setPrimaryClip(clip)
+        try {
+            clipboard.setPrimaryClip(clip)
+        } catch (e: RuntimeException) {
+            AppLogger.w(TAG, "Not copied: ${e.javaClass.simpleName}")
+            return false
+        }
         scheduleClear(clipboard)
+        return true
     }
 
     fun markSensitive(clip: ClipData) {
@@ -221,11 +235,13 @@ object SensitiveClip {
 private class SensitiveComposeClipboard(private val delegate: Clipboard) : AndroidClipboard {
     override val clipboardManager: ClipboardManager get() = delegate.nativeClipboard
 
-    override suspend fun getClipEntry(): ClipEntry? = delegate.getClipEntry()
+    /** Null, as for an empty clipboard, when the clipboard service fails. */
+    override suspend fun getClipEntry(): ClipEntry? = suspendRunCatching { delegate.getClipEntry() }.getOrNull()
 
     override suspend fun setClipEntry(clipEntry: ClipEntry?) {
         clipEntry?.clipData?.let(SensitiveClip::markSensitive)
-        delegate.setClipEntry(clipEntry)
+        // Too large for one Binder call, or the service refused: nothing was copied, and there is nothing to clear.
+        if (suspendRunCatching { delegate.setClipEntry(clipEntry) }.isFailure) return
         if (clipEntry != null) SensitiveClip.scheduleClear(clipboardManager)
     }
 }

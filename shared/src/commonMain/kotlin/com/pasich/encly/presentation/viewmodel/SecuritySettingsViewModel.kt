@@ -82,6 +82,15 @@ class SecuritySettingsViewModel(
 
     fun setStrictKeyboard(enabled: Boolean) = keyboardPrivacy.setStrict(enabled)
 
+    private val _autoUnlock = MutableStateFlow(securityManager.isAutoUnlockEnabled())
+
+    /** "Unlock when the PIN is typed": the lock screen opens at the PIN's last digit (see SecurityManager). */
+    val autoUnlock: StateFlow<Boolean> = _autoUnlock.asStateFlow()
+
+    fun setAutoUnlock(enabled: Boolean) {
+        if (securityManager.setAutoUnlockEnabled(enabled)) _autoUnlock.value = securityManager.isAutoUnlockEnabled()
+    }
+
     /** How long the vault stays open after leaving the app (see AutoLock). */
     val autoLockDelay: StateFlow<AutoLockDelay> = autoLock.delay
 

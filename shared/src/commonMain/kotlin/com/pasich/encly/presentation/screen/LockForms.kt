@@ -51,6 +51,8 @@ internal data class LockCapabilities(
     val biometricInvalidated: Boolean = false,
     /** What the vault's secret is: the PIN pad is shown for a PIN, a passphrase field for a passphrase. */
     val secretKind: SecretKind = SecretKind.PIN,
+    /** The PIN is sent as soon as it has this many digits (auto-unlock); 0 waits for the Unlock button. */
+    val autoUnlockLength: Int = 0,
 )
 
 /** The checks of a secret the lock screen can send; each wipes what it is given. */
@@ -122,7 +124,13 @@ private fun PinLockContent(form: LockFormState, capabilities: LockCapabilities, 
     PinLockoutTicker(form.lockedOut, actions.lockoutRemainingMillis) { form.lockoutSeconds = it }
     // Digits typed but never submitted do not outlive the lock screen.
     DisposableEffect(form) { onDispose { form.clearPin() } }
-    val submit = { submitSecret(form.takePin(), actions.checks.pin, actions) { r, ms -> form.onPinResult(r, ms) } }
+    // Read when it runs: the button pressed right after the last digit sent the PIN finds the form already emptied,
+    // and an empty PIN would be charged as an attempt.
+    val submit = {
+        if (form.canSubmitPin) {
+            submitSecret(form.takePin(), actions.checks.pin, actions) { r, ms -> form.onPinResult(r, ms) }
+        }
+    }
 
     val shownError = form.pinError
     PinEntryScaffold(
@@ -148,11 +156,12 @@ private fun PinLockContent(form: LockFormState, capabilities: LockCapabilities, 
             shakeKey = form.shakeKey,
             enabled = !form.lockedOut && !busy,
             actions = PinEntryActions(
-                onDigit = form::typeDigit,
+                onDigit = { digit -> if (form.typeDigit(digit, capabilities.autoUnlockLength) && !busy) submit() },
                 onBackspace = form::deleteDigit,
                 onBiometric = actions.onPromptBiometric.takeIf { capabilities.biometricEnabled },
             ),
-            // No auto-submit: a PIN is 6 to 12 digits, so the user says when it is complete.
+            // A PIN is 6 to 12 digits: with auto-unlock on and its length known it is sent at its last digit,
+            // otherwise the user says when it is complete. The button stays for a shorter wipe or duress PIN.
             submit = PinSubmit(
                 text = stringResource(Res.string.lock_unlock),
                 enabled = form.canSubmitPin && !busy,

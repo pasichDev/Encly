@@ -54,6 +54,7 @@ import com.pasich.encly.presentation.dialogs.FocusWithSheet
 import com.pasich.encly.presentation.viewmodel.SubtaskDraft
 import com.pasich.encly.presentation.viewmodel.TaskDraft
 import com.pasich.encly.ui.theme.EnclyTheme
+import com.pasich.encly.ui.theme.LocalWidthClass
 import org.jetbrains.compose.resources.stringResource
 
 private const val TASK_TITLE_MAX_LENGTH = 100
@@ -177,12 +178,14 @@ private fun TaskEditorContent(
 ) {
     val descriptionFocus = remember { FocusRequester() }
     val scroll = rememberScrollState()
+    // A wide window's dialog scrolls as a whole; a scroll inside it would be measured with no height limit and throw.
+    val ownScroll = !LocalWidthClass.current.isWide
     Box {
         Column(
             verticalArrangement = Arrangement.spacedBy(EnclyTheme.spacing.fieldGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(scroll),
+                .then(if (ownScroll) Modifier.verticalScroll(scroll) else Modifier),
         ) {
             EnclyTextField(
                 value = state.title,
@@ -218,7 +221,7 @@ private fun TaskEditorContent(
             PriorityChips(selected = state.priority, onSelect = actions.onPrioritySelect)
             TaskEditorFooter(state, actions)
         }
-        EnclyScrollbar(scroll)
+        if (ownScroll) EnclyScrollbar(scroll)
     }
 }
 

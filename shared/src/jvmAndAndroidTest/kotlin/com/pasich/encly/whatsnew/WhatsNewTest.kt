@@ -2,6 +2,7 @@ package com.pasich.encly.whatsnew
 
 import com.pasich.encly.core.security.SecurityManager
 import com.pasich.encly.data.model.Note
+import com.pasich.encly.domain.repository.NotesRepository
 import com.pasich.encly.domain.usecase.note.CleanTrashNotesUseCase
 import com.pasich.encly.domain.usecase.note.PurgeExpiredTrashUseCase
 import com.pasich.encly.domain.usecase.note.TRASH_RETENTION_MILLIS
@@ -12,6 +13,8 @@ import com.pasich.encly.testutil.InMemoryKeyValueStore
 import com.pasich.encly.testutil.TestNotesRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -193,7 +196,7 @@ class WhatsNewTest {
         }
     }
 
-    private fun startup(version: String, repository: TestNotesRepository = TestNotesRepository()) = StartupViewModel(
+    private fun startup(version: String, repository: NotesRepository = TestNotesRepository()) = StartupViewModel(
         tracker(version),
         PurgeExpiredTrashUseCase(repository, flags, mock(SecurityManager::class.java)),
         repository,
@@ -285,6 +288,18 @@ class WhatsNewTest {
         val again = startup("3.0.1", repository)
         again.onUnlocked("en", bundled = emptyMap())
         assertNull("the next unlock, a fresh ViewModel, has nothing to say", again.trashNoticeCount.value)
+    }
+
+    @Test
+    fun aVaultLockedBeforeTheTrashIsCountedLeavesTheNoticeOut() {
+        val locked = object : NotesRepository by inTrash(3) {
+            override fun getTrashNotes(): Flow<List<Note>> = flow { error("Database session expired") }
+        }
+        tracker("2.5.0").recordFreshInstall()
+
+        val viewModel = startup("3.0.1", locked).also { it.onUnlocked("en", bundled = emptyMap()) }
+
+        assertNull(viewModel.trashNoticeCount.value)
     }
 
     @Test

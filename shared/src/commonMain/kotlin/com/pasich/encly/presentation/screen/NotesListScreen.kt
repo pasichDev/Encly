@@ -70,6 +70,7 @@ import com.pasich.encly.ui.theme.EnclyMotion
 import com.pasich.encly.ui.theme.EnclyTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -194,7 +195,8 @@ internal fun NoteActionsSheet(
     // changed here moves the note out of this list, and the next action must still act on the right row.
     val activeId = sheet.active?.note?.id
     val live by remember(activeId) {
-        activeId?.let(observeNote) ?: emptyFlow()
+        // The flow fails once the vault closes under the sheet; the sheet then simply stops following.
+        activeId?.let(observeNote)?.catch { } ?: emptyFlow()
     }.collectAsStateWithLifecycle(initialValue = null)
 
     // The sheet slides away before it leaves the composition, and before its action runs.

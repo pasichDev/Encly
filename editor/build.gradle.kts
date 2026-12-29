@@ -26,6 +26,13 @@ kotlin {
         namespace = "com.pasich.encly.editor"
     }
 
+    compilerOptions {
+        // Kotlin 2.5 ends an exhaustive `when` with a call to throwNoWhenBranchMatchedException(subject).
+        // Kover 0.9.11 does not know that call yet and counts the branch to it, which no input can take,
+        // against the 100% branch gate below. Keep the older `throw NoWhenBranchMatchedException()` until it does.
+        freeCompilerArgs.add("-XXLanguage:-NoWhenBranchMatchedExceptionWithMessage")
+    }
+
     sourceSets {
         commonMain.dependencies {
             // StateFlow and Flow are part of the public API.

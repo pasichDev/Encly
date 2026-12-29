@@ -43,17 +43,31 @@ This section is about the PIN of Android and iOS.
 
 - The PIN is 6 to 12 digits, the user's choice. Shorter PINs are not offered: the lockout and the
   device-bound half below limit how many guesses anyone gets, and 6 digits is the shortest that
-  stays safe under those limits. The length is not stored anywhere: the KDF below is the same for
+  stays safe under those limits. The length is not part of the slot: the KDF below is the same for
   every length, so a PIN made when the PIN was fixed at 6 digits derives exactly the keys it did
   (the golden tests pin that), and an attacker who copies the slot learns nothing about the length.
-  **The lock screen does not auto-submit and does not show how long the PIN is**: the row shows
-  one filled dot per digit typed and no empty rings (it is empty before the first digit, and keeps its height so the
-  layout does not move), the dots of a failed attempt stay in the error colour until the next digit is typed, and an
-  *Unlock* button sends what was typed. A
-  stored length (to submit at it) would leak it, and would also make the wipe PIN and the duress
-  PIN, which may have another length than the PIN, impossible to enter. The wipe PIN and the
-  duress PIN follow the same 6 to 12 digit rule and the same KDF run, so nothing in the store or
-  on screen tells which of the three a PIN is.
+  The row shows one filled dot per digit typed and no empty rings (it is empty before the first digit, and keeps its
+  height so the layout does not move), the dots of a failed attempt stay in the error colour until the next digit is
+  typed, and an *Unlock* button sends what was typed.
+- **Auto-unlock** (since 3.2.0, off by default, *Settings → Security → Unlock when the PIN is typed*): the lock screen
+  sends what was typed as soon as it reaches the PIN's length, without the *Unlock* button. For that the length is
+  kept in the state file (`auth.auto_unlock_length`), only while the setting is on. It is written after a PIN has
+  opened the vault or a new PIN was set; a wrong PIN never writes it, and a stored value outside 6 to 12 is ignored.
+  The duress PIN writes it only while no length is known, as any PIN then would: were it left out, the button would
+  still be needed after it with the setting on, and that would tell the decoy vault from the real one. The next
+  unlock with the PIN replaces it. A PIN change deletes the old length before the new slot is written, so an
+  interrupted change leaves no length rather than a wrong one. Turning the setting off deletes the length at once;
+  turning it on asks for the PIN and leaves the length unset until the next unlock with a PIN. Nothing is checked
+  before the last digit, so every attempt still costs one KDF run and counts against the lockout like a press of
+  *Unlock*. After a wrong PIN the lock screen waits for the button until it is shown anew, so a PIN longer than the
+  stored length can always be typed to its end.
+
+  The cost is the length itself: someone who copies the state file reads it, and someone who holds the locked phone
+  learns it by typing any digits until they are sent, for one wrong attempt. A wipe PIN or duress PIN of another
+  length also behaves differently on screen: a longer one is cut off the first time and counts as a wrong attempt, a
+  shorter one needs *Unlock*. So with auto-unlock on, give all three the same length. The wipe PIN and the duress PIN
+  follow the same 6 to 12 digit rule and the same KDF run, so when the three have one length nothing in the store or
+  on screen tells which of them a PIN is.
 - The PIN KEK has two halves, mixed with HKDF-SHA256 (`info = "encly/pin/kek/v3"`, the slot's
   random 16-byte salt as HKDF salt):
   - **software:** PBKDF2-HMAC-SHA256 (600,000 iterations) of the PIN and the salt;
@@ -130,7 +144,7 @@ PIN mixed in after the agreement gives a per-slot constant that one capture turn
 
 ### Desktop
 
-**The desktop app is not released: Encly 3.1.0 is published for Android only. This section describes the code as it is;
+**The desktop app is not released: Encly 3.2.0 is published for Android only. This section describes the code as it is;
 nothing here is a promise about a build that anyone can download. The Linux packages (a `.deb` and a Flatpak bundle)
 are built by CI and from source, and Windows and macOS are in the repository too, none of them published.**
 
@@ -576,6 +590,8 @@ Still visible:
 
 - Fingerprint in the decoy vault (above).
 - `pin.strikes` in the state file after a duress unlock that followed misses (above).
+- With auto-unlock on, the PIN's length in the state file, and a wipe PIN or duress PIN of another length than the
+  PIN: it is cut off or needs *Unlock* (see *PIN slot*).
 - Encrypted backups exported earlier are named `encly-backup-*` in shared storage and can show in
   the file picker's recent list, which the decoy vault's Import screen opens. The decoy vault
   itself says "never exported".
@@ -1134,7 +1150,7 @@ published in the README. Android refuses to update an install with an APK signed
 certificate, so a mismatch shows up as a failed update rather than a silent replacement; never
 uninstall to "fix" it without an exported backup, because uninstalling deletes the vault.
 
-The Linux packages (the `.deb` and the Flatpak bundle) are not released with 3.1.0 and are not on GitHub Releases;
+The Linux packages (the `.deb` and the Flatpak bundle) are not released with 3.2.0 and are not on GitHub Releases;
 CI builds them (and checks them with `desktopApp/packaging/verify-linux-packages.sh`) and they can be built from source.
 When they are published, how to verify them will be described here and in the [README](README.md#verify-a-release).
 

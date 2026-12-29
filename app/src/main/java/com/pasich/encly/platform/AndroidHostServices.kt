@@ -211,6 +211,9 @@ class AndroidExternalLinks(private val context: Context) : ExternalLinks {
             true
         } catch (_: ActivityNotFoundException) {
             false
+        } catch (_: SecurityException) {
+            // A mail app that does not let others start it.
+            false
         }
     }
 
@@ -243,8 +246,7 @@ class AndroidSensitiveClipboard(@param:ApplicationContext private val context: C
 
     override fun copy(label: String, text: String): Boolean {
         val clipboard = manager ?: return false
-        SensitiveClip.copy(clipboard, label, text)
-        return true
+        return SensitiveClip.copy(clipboard, label, text)
     }
 
     override fun clear() {

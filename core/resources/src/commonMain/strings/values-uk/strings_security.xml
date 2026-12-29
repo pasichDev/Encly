@@ -69,6 +69,8 @@
     <string name="security_privacy_section">Приватність</string>
     <string name="security_keyboard_strict_title">Сувора приватність клавіатури</string>
     <string name="security_keyboard_strict_desc">Просить клавіатуру не показувати підказки, не використовувати хмарне передбачення й не читати текст біля курсора. Вимикає автовиправлення, а деякі клавіатури ховають емодзі чи голосовий ввід.</string>
+    <string name="security_auto_unlock_title">Розблоковувати одразу після PIN</string>
+    <string name="security_auto_unlock_desc">Encly відкривається на останній цифрі PIN, без кнопки «Розблокувати». Почне працювати після наступного розблокування PIN-кодом. PIN для стирання і PIN під примусом мають бути такої ж довжини, як ваш PIN.</string>
     <string name="security_screenshots_title">Дозволити знімки екрана до блокування</string>
     <string name="security_screenshots_desc">Знімки й запис екрана заблоковані, доки ви не дозволите їх тут. Вимикається саме, коли Encly блокується.</string>
     <string name="security_screenshots_warning_title">Дозволити знімки екрана?</string>

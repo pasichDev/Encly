@@ -1,0 +1,4 @@
+Encly 3.2.0
+• Plantages corrigés : ouverture d'une tâche sur tablette, notes avec un bloc très long, menu de la note au verrouillage.
+• Nouveau : Encly s'ouvre au dernier chiffre du PIN, sans le bouton Déverrouiller. À activer dans Paramètres → Sécurité. Donnez la même longueur au PIN d'effacement et au PIN de contrainte.
+• Mise à jour de SQLCipher 4.21.0 et OpenSSL 3.5.10 (correctifs de sécurité), de Kotlin, Compose et de la bibliothèque biométrique.

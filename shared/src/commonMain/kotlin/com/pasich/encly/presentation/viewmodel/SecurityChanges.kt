@@ -15,6 +15,12 @@ internal fun BackupViewModel.changeAutoLock(current: AutoLockDelay, new: AutoLoc
 /** Turning strict keyboard privacy off lets the keyboard learn note text again; turning it on does not ask. */
 internal fun BackupViewModel.changeStrictKeyboard(strict: Boolean, apply: () -> Unit) = askUnless(strict, apply)
 
+/**
+ * Auto-unlock lets the lock screen open at the PIN's last digit, which shows how long the PIN is; turning it on asks,
+ * turning it off does not.
+ */
+internal fun BackupViewModel.changeAutoUnlock(enable: Boolean, apply: () -> Unit) = askUnless(!enable, apply)
+
 /** Showing note previews puts note text in the lists; hiding them does not ask. */
 internal fun BackupViewModel.changeNotePreviews(show: Boolean, apply: () -> Unit) = askUnless(!show, apply)
 

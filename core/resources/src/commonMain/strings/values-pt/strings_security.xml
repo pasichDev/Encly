@@ -64,6 +64,8 @@
     <string name="security_privacy_section">Privacidade</string>
     <string name="security_keyboard_strict_title">Privacidade rigorosa do teclado</string>
     <string name="security_keyboard_strict_desc">Pede ao teclado que não mostre sugestões, não use previsão na nuvem e não leia o texto ao redor do cursor. Desativa a correção automática, e alguns teclados ocultam emojis ou a entrada por voz.</string>
+    <string name="security_auto_unlock_title">Desbloquear ao digitar o PIN</string>
+    <string name="security_auto_unlock_desc">Abre o Encly no último dígito do seu PIN, sem o botão Desbloquear. Funciona a partir do próximo desbloqueio com o PIN. Use no PIN de apagamento e no PIN de coação o mesmo comprimento do seu PIN.</string>
     <string name="security_screenshots_title">Permitir capturas de tela até o app bloquear</string>
     <string name="security_screenshots_desc">Capturas e gravação de tela continuam bloqueadas, a menos que você as permita aqui. Isso se desativa sozinho quando o Encly bloqueia.</string>
     <string name="security_screenshots_warning_title">Permitir capturas de tela?</string>

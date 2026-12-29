@@ -961,6 +961,7 @@ public final class com/pasich/encly/core/security/SecurityManager {
 	public final fun abandonKeyStorePrompt ()V
 	public final fun addRecoverySeed ([C)Z
 	public final fun authStrategy ()Lcom/pasich/encly/core/security/AuthStrategy;
+	public final fun autoUnlockLength ()I
 	public final fun biometricAvailable ()Z
 	public final fun biometricStatus ()Lcom/pasich/encly/core/security/BiometricStatus;
 	public final fun canReauthWithBiometric ()Z
@@ -989,6 +990,7 @@ public final class com/pasich/encly/core/security/SecurityManager {
 	public final fun hasDuressPin ()Z
 	public final fun hasRecoverySeed ()Z
 	public final fun initializeNewVault ([C)Z
+	public final fun isAutoUnlockEnabled ()Z
 	public final fun isBiometricEnabled ()Z
 	public final fun isDatabaseUnlocked ()Z
 	public final fun isDecoySession ()Z
@@ -1009,6 +1011,7 @@ public final class com/pasich/encly/core/security/SecurityManager {
 	public final fun replaceRecoverySeed ([C)Z
 	public final fun requestBiometricKey (Lcom/pasich/encly/core/security/BiometricHost;Lkotlin/jvm/functions/Function1;)V
 	public final fun resolveInitialStatus ()Lcom/pasich/encly/core/security/InitialStatus;
+	public final fun setAutoUnlockEnabled (Z)Z
 	public final fun setOnboardingShown ()Z
 	public final fun setSecurityStatus (Lcom/pasich/encly/core/security/InitialStatus;)V
 	public final fun suggestSecret ()[C

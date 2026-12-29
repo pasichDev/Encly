@@ -1,0 +1,4 @@
+Encly 3.2.0
+• Fixed crashes: opening a task on a tablet, notes with a very long block, and the note menu when the vault locks.
+• New: open Encly at the last digit of your PIN, without the Unlock button. Turn it on in Settings → Security. Give your wipe and duress PINs the same length as your PIN.
+• Library updates (SQLCipher 4.21.0, Kotlin 2.5, Compose 1.13).

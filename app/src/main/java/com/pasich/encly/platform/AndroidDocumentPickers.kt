@@ -55,6 +55,9 @@ object AndroidDocumentPickers : DocumentPickers {
             launch(input)
         } catch (_: ActivityNotFoundException) {
             throw PickerUnavailableException()
+        } catch (_: SecurityException) {
+            // A picker that does not let others start it.
+            throw PickerUnavailableException()
         }
     }
 }

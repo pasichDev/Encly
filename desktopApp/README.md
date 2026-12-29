@@ -1,6 +1,6 @@
 # :desktopApp
 
-Encly for Windows, macOS and Linux: Compose Multiplatform on the JVM around `:shared`. None of it is released yet: Encly 3.1.0 is for
+Encly for Windows, macOS and Linux: Compose Multiplatform on the JVM around `:shared`. None of it is released yet: Encly 3.2.0 is for
 Android only, and the Linux packages (a `.deb` and a Flatpak bundle), Windows and macOS are built by CI or from source,
 not published. It has the same
 vault format, recovery slot and encrypted database as the Android app, but it is unlocked with a passphrase instead of
@@ -264,7 +264,7 @@ after `packageDeb` in `release.yml` and `android.yml`, before the file is upload
 
 ### The Linux packages (not released)
 
-The desktop app is **not released**: Encly 3.1.0 is published for Android only, and no `.deb` or Flatpak bundle is on
+The desktop app is **not released**: Encly 3.2.0 is published for Android only, and no `.deb` or Flatpak bundle is on
 GitHub Releases. The packages are built by CI and from source. `release.yml` builds them only on a manual run (Actions,
 Release, Run workflow, with an existing tag; jobs `linux-deb`, `linux-flatpak` and `linux-verify`), and a pushed tag builds
 Android alone. `android.yml` builds and checks them on every pull request: clean machines install the `.deb` (every Ubuntu

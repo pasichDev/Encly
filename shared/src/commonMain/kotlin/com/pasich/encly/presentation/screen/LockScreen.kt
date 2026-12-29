@@ -113,6 +113,8 @@ fun LockScreen(exits: LockExits, modifier: Modifier = Modifier, viewModel: LockV
     }
     // Off for good once the slot was found invalidated by a new fingerprint.
     val biometricEnabled = biometricUsable && !biometricInvalidated
+    // Read once per lock screen: an unlock that changes it leaves this screen.
+    val autoUnlockLength = remember { viewModel.autoUnlockLength() }
 
     fun goHome() = exits.onUnlock(viewModel::isSessionLocked)
 
@@ -146,6 +148,7 @@ fun LockScreen(exits: LockExits, modifier: Modifier = Modifier, viewModel: LockV
             recoveryAvailable = viewModel.recoveryAvailable(),
             biometricInvalidated = biometricInvalidated,
             secretKind = viewModel.secretKind,
+            autoUnlockLength = autoUnlockLength,
         ),
         actions = LockActions(
             checks = LockChecks(
