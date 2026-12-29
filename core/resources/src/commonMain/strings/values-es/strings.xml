@@ -726,7 +726,7 @@
     <string name="table_menu_open">Abrir el menú de la tabla</string>
     <string name="settings_editor_toolbar">Barra del editor</string>
     <string name="settings_editor_toolbar_desc">Elige y ordena las herramientas</string>
-    <string name="toolbar_hint">Arrastra el asa para reordenar. El ojo oculta una herramienta o la devuelve. Las herramientas de «Más opciones» quedan tras la flecha.</string>
+    <string name="toolbar_hint">Arrastra el asa para reordenar. El ojo oculta una herramienta o la devuelve. Las herramientas de «Más menú» quedan tras la flecha.</string>
     <string name="toolbar_reset">Restablecer</string>
     <string name="toolbar_section_main">Barra</string>
     <string name="toolbar_section_more">Más menú</string>
