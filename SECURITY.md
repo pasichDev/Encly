@@ -72,8 +72,15 @@ This section is about the PIN of Android and iOS.
   random 16-byte salt as HKDF salt):
   - **software:** PBKDF2-HMAC-SHA256 (600,000 iterations) of the PIN and the salt;
   - **device-bound:** HMAC-SHA256 of `salt ‖ PIN` under a non-exportable **AndroidKeyStore**
-    key, generated in **StrongBox** where the device has one (falling back to the TEE), and
-    usable only while the device is unlocked (`setUnlockedDeviceRequired`, API 28+).
+    key, generated in **StrongBox** where the device has one (falling back to the TEE). On
+    Android 15+ it is also usable only while the device is unlocked (`setUnlockedDeviceRequired`),
+    unless the system refuses such a key on an unlocked device: a new key signs once before it is
+    accepted, and that requirement is dropped only when no key that has it works. It is never
+    dropped while the device is locked. Before Android 15 new keys do not ask for it, as the
+    platform advises: there it refuses them after an unlock with a weak biometric (the face on
+    many phones) and on a device with no screen lock. Keys made by Encly 3.2.0 and earlier asked
+    for it from Android 9 and are kept as they are until the key is replaced (a new vault, a lost
+    key, the wipe PIN).
 - That KEK wraps the DEK with **AES-256-GCM**. The slot is `version ‖ salt ‖ IV ‖ ciphertext`;
   the version and salt are authenticated as associated data (`"encly/pin/slot/v3"`).
 - No separate PIN hash is stored.
@@ -452,7 +459,8 @@ rest of this section describes the PIN.
   is replaced by the lock screen or the notes list when it comes back.
 - **Unlock time.** The wipe path is slower than a normal unlock, and this is not hidden: on top
   of the same KDF run it generates a new Keystore key (in StrongBox where there is one, which
-  can take noticeably longer than the TEE), runs one more HMAC, writes the store twice (each
+  can take noticeably longer than the TEE), signs with it once to see that it works (more than one
+  key can be tried), runs one more HMAC, writes the store twice (each
   write synced to disk) and creates the empty database. The rest of the erase (deleting the old
   keys) runs after the vault is shown, and the empty vault opens behind the same unlock
   animation, but someone timing the unlock, or simply noticing a longer pause on a phone with
@@ -1105,7 +1113,9 @@ The app requests no `INTERNET` permission and performs no analytics or sync.
   the Keystore key from the app's own security context: guesses then run at the secure
   hardware's HMAC speed (StrongBox is much slower than the TEE), the PBKDF2 half can be
   computed off the device, and the lockout file can be reset. A device that has never been
-  unlocked since boot, or is locked (API 28+), refuses the key entirely. Where StrongBox is
+  unlocked since boot refuses the key entirely. A locked one refuses it only where the key has the
+  unlocked-device requirement (see [the PIN slot](#pin-slot)); elsewhere, root on a locked device is
+  enough to drive it. Where StrongBox is
   missing the key lives in the TEE; on devices without hardware-backed Keystore it is software
   only. Encly does not read back which protection level the key got, and falls back to weaker
   key options without telling the user. Offline, the PIN is therefore protected by the hardware

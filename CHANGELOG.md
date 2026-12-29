@@ -17,6 +17,11 @@ IzzyOnDroid) and used as the GitHub Release notes.
 - On a computer the vault opens with a passphrase instead of a PIN: 12 to 128 characters, stretched with Argon2id and mixed with the device key; the recovery phrase and backups are the same as on the phone. Limits in [SECURITY.md](https://github.com/pasichDev/Encly/blob/main/SECURITY.md#desktop) ([#106](https://github.com/pasichDev/Encly/issues/106)).
 - Encly for iPhone: each PIN attempt needs the Secure Enclave, Face ID and Touch ID unlock, the vault locks when the app leaves the screen, and the app is hidden in the app switcher ([#107](https://github.com/pasichDev/Encly/issues/107)).
 
+### Fixed
+
+- Setting a PIN no longer fails on devices that make a Keystore key and then refuse to use it: a new key is tried once, and a simpler one is made when it does not work ([#169](https://github.com/pasichDev/Encly/issues/169)).
+- When the system refuses the PIN key as if the device were locked (after an unlock with the face, for one), Encly says how to get it working again.
+
 ## [3.2.0] - 2026-12-29
 
 versionCode 30200.

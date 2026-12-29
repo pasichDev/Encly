@@ -39,6 +39,21 @@ class KeyStoreStatesTest {
     }
 
     @Test
+    fun aKeyRefusedAsIfTheDeviceWereLockedCountsNothingAndOpensLater() {
+        vault.factor.unavailable = true
+        vault.factor.problem = KeyStoreProblem.DEVICE_LOCKED
+
+        repeat(20) {
+            assertEquals(VaultUnlockResult.KEY_STORE_UNAVAILABLE, vault.security.unlockWithPin(PIN.toCharArray()))
+        }
+
+        assertEquals(KeyStoreProblem.DEVICE_LOCKED, vault.security.keyStoreProblem())
+        assertEquals(0L, vault.security.pinLockoutRemainingMillis())
+        vault.factor.unavailable = false
+        assertEquals(VaultUnlockResult.SUCCESS, vault.security.unlockWithPin(PIN.toCharArray()))
+    }
+
+    @Test
     fun aKeyThatIsLostIsStillLostAndNotFoundIsNotTheSame() {
         vault.factor.lost = true
 

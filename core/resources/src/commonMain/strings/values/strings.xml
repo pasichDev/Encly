@@ -265,6 +265,7 @@
     <string name="pin_save_failed">Couldn\'t save the PIN</string>
     <string name="pin_update_failed">Couldn\'t update the PIN. Please try again.</string>
     <string name="key_store_unavailable">Unlock your system keyring and try again</string>
+    <string name="key_store_device_locked">The system still treats the device as locked. Lock the screen, unlock it with your screen lock PIN, pattern or password (not your face), then try again.</string>
 
 
     <string name="press_to_edit">Tap to start editing…</string>

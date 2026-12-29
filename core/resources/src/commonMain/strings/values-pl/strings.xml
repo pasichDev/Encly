@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Nie udało się zapisać PIN-u</string>
     <string name="pin_update_failed">Nie udało się zaktualizować PIN-u. Spróbuj ponownie.</string>
     <string name="key_store_unavailable">Odblokuj systemowy pęk kluczy i spróbuj ponownie</string>
+    <string name="key_store_device_locked">System nadal uznaje urządzenie za zablokowane. Zablokuj ekran, odblokuj go kodem PIN, wzorem lub hasłem (nie twarzą) i spróbuj ponownie.</string>
 
 
     <string name="press_to_edit">Stuknij, aby zacząć edycję…</string>

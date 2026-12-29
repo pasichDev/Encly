@@ -141,6 +141,7 @@ final enum class com.pasich.encly.core.security/InitialStatus : kotlin/Enum<com.
 }
 
 final enum class com.pasich.encly.core.security/KeyStoreProblem : kotlin/Enum<com.pasich.encly.core.security/KeyStoreProblem> { // com.pasich.encly.core.security/KeyStoreProblem|null[0]
+    enum entry DEVICE_LOCKED // com.pasich.encly.core.security/KeyStoreProblem.DEVICE_LOCKED|null[0]
     enum entry DISMISSED // com.pasich.encly.core.security/KeyStoreProblem.DISMISSED|null[0]
     enum entry LOCKED // com.pasich.encly.core.security/KeyStoreProblem.LOCKED|null[0]
     enum entry NOT_RUNNING // com.pasich.encly.core.security/KeyStoreProblem.NOT_RUNNING|null[0]

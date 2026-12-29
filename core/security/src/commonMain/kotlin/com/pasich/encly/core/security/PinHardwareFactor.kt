@@ -79,6 +79,13 @@ public enum class KeyStoreProblem {
     /** The user dismissed the system prompt, or it was left open until it timed out or the vault was locked. */
     DISMISSED,
 
+    /**
+     * The system refuses the key as if the device were locked, though the user is in the app (Android: after an unlock
+     * with the face, or on a system that gets this wrong). The key is intact; locking the screen and unlocking it with
+     * the screen lock's own code brings it back.
+     */
+    DEVICE_LOCKED,
+
     /** The store failed for another reason. */
     OTHER,
 }
@@ -90,7 +97,8 @@ public enum class KeyStoreProblem {
  *
  * [unavailable] (only with `lost = false`) means the store that holds the key is not usable right now but is
  * expected to come back once the user acts, e.g. a locked desktop keyring; [problem] says what is missing. The attempt
- * that met it is not a guess, and the screen can say what to do. Android never sets it.
+ * that met it is not a guess, and the screen can say what to do. Android sets it only with
+ * [KeyStoreProblem.DEVICE_LOCKED].
  *
  * [notFound] (only with `lost = false`) means the store answered but holds no key, on a platform where that does not
  * prove the key is gone ([PinHardwareFactor.missingKeyMayReturn]): the vault is intact, and trying again, the recovery

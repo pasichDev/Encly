@@ -270,6 +270,7 @@ class LockViewModelTest {
             KeyStoreProblem.NOT_RUNNING to PinUnlockResult.KEY_STORE_NOT_RUNNING,
             KeyStoreProblem.NO_DEFAULT to PinUnlockResult.KEY_STORE_NO_DEFAULT,
             KeyStoreProblem.DISMISSED to PinUnlockResult.KEY_STORE_DISMISSED,
+            KeyStoreProblem.DEVICE_LOCKED to PinUnlockResult.KEY_STORE_DEVICE_LOCKED,
             KeyStoreProblem.LOCKED to PinUnlockResult.KEY_STORE_UNAVAILABLE,
             KeyStoreProblem.OTHER to PinUnlockResult.KEY_STORE_UNAVAILABLE,
         )

@@ -248,6 +248,7 @@
     <string name="pin_save_failed">Die PIN konnte nicht gespeichert werden</string>
     <string name="pin_update_failed">Die PIN konnte nicht aktualisiert werden. Bitte versuche es erneut.</string>
     <string name="key_store_unavailable">Entsperre den System-Schlüsselbund und versuche es erneut</string>
+    <string name="key_store_device_locked">Das System behandelt das Gerät noch als gesperrt. Sperre den Bildschirm, entsperre ihn mit PIN, Muster oder Passwort (nicht mit dem Gesicht) und versuche es erneut.</string>
 
 
     <string name="press_to_edit">Tippe, um mit dem Bearbeiten zu beginnen…</string>
