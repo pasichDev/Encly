@@ -6,7 +6,7 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
-metro = "1.6.0"
+metro = "1.6.1"
 detekt = "1.23.8"
 kover = "0.9.11"
 dokka = "2.3.1"
